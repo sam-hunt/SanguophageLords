@@ -148,8 +148,13 @@
   <!--
     Master: the sanguophage the lair belongs to. The sanguophage kind with older ages, a
     trained hand (Shooting and Melee clamped into the ranges below, PawnGenerator), good-quality
-    gear on about twice the weapon and three times the apparel money, advanced weapons, and a
-    better chance of implants and a cape. Always in the lair's deep red.
+    gear, advanced weapons, and a better chance of implants and a cape. Always in the lair's
+    deep red.
+    Its gear money reaches spacer kit. SpacerMilitary is Core's marine and recon armour;
+    PrestigeCombatGear (Royalty's prestige armours) and UltratechMelee (Royalty's monosword,
+    zeushammer and plasmasword, 2000 each) match nothing without Royalty. A weapon is only
+    rolled when its price is within the money drawn (PawnWeaponGenerator), so the top of
+    weaponMoney has to stay above 2000 for an ultratech blade to appear at all.
   -->
   <PawnKindDef>
     <defName>SL_LairMaster</defName>
@@ -196,17 +201,20 @@
       <li>Advanced</li>
     </techHediffsTags>
     <itemQuality>Good</itemQuality>
-    <weaponMoney>1200~1800</weaponMoney>
+    <weaponMoney>1200~2600</weaponMoney>
     <weaponTags>
       <li>IndustrialGunAdvanced</li>
       <li>MedievalMeleeAdvanced</li>
+      <li>UltratechMelee</li>
     </weaponTags>
-    <apparelMoney>1500~2500</apparelMoney>
+    <apparelMoney>2500~4500</apparelMoney>
     <apparelAllowHeadgearChance>0.3</apparelAllowHeadgearChance>
     <apparelTags>
       <li>IndustrialBasic</li>
       <li>IndustrialAdvanced</li>
       <li>IndustrialMilitaryBasic</li>
+      <li>SpacerMilitary</li>
+      <li>PrestigeCombatGear</li>
     </apparelTags>
     <apparelRequired>
       <li>Apparel_Pants</li>
