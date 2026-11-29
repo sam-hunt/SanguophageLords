@@ -18,6 +18,10 @@ namespace SanguophageLords;
 //   right +-wall       a blood torch level with each column, then a drape in the bay beyond
 //                      it; one harpsichord (harp where it does not fit) replaces the drape
 //                      in one bay on the right
+// A room hung off the far wall (the mausoleum, when both close the axis) has its door behind
+// the throne, and LairRoom keeps the two cells inside any door clear. The throne, its dais
+// and its guards then stand two cells forward of the wall, leaving a passage behind the
+// throne to that door.
 // Braziers are left out on purpose: Royalty's Brazier is an open wood fire, which the lair
 // does not keep, and the vanilla pair is only a title requirement that means nothing in a
 // lair. Blood torches are the lair's light everywhere else and carry the room.
@@ -47,12 +51,20 @@ public class LairRoomWorker_ThroneRoom : LairRoomWorker
         LairStyle style = room.Style;
 
         TerrainDef daisFloor = DefDatabase<TerrainDef>.GetNamedSilentFail("CarpetFineScarlet") ?? style.Carpet(0);
-        room.Floor(style.Carpet(0), (right, forward) => Math.Abs(right) <= 1 && forward < far - 3);
-        room.Floor(daisFloor, (right, forward) => Math.Abs(right) <= 3 && forward >= far - 3);
+        int throneBack = far;
+        for (int right = -1; right <= 1; right++)
+        {
+            if (room.IsDoorway(room.At(right, far)))
+            {
+                throneBack = far - 2;
+            }
+        }
+        room.Floor(style.Carpet(0), (right, forward) => Math.Abs(right) <= 1 && forward < throneBack - 3);
+        room.Floor(daisFloor, (right, forward) => Math.Abs(right) <= 3 && forward >= throneBack - 3);
 
-        room.TrySpawnOver(SL_OptionalRoomDefOf.GrandThrone, -1, far - 1, 1, far, Rot4.South, paint: style.Paint(0));
-        room.TrySpawnGuard(LairPawnTier.Sanguophage, room.At(3, far - 2));
-        room.TrySpawnGuard(LairPawnTier.Sanguophage, room.At(-3, far - 2));
+        room.TrySpawnOver(SL_OptionalRoomDefOf.GrandThrone, -1, throneBack - 1, 1, throneBack, Rot4.South, paint: style.Paint(0));
+        room.TrySpawnGuard(LairPawnTier.Sanguophage, room.At(3, throneBack - 2));
+        room.TrySpawnGuard(LairPawnTier.Sanguophage, room.At(-3, throneBack - 2));
 
         room.TrySpawnOrnamentPair(3, far, Rot4.South, style.Paint(1));
         room.TrySpawnOrnamentPair(3, -far, Rot4.North, style.Paint(1));
