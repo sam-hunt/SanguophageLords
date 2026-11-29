@@ -475,6 +475,18 @@ public sealed class LairRoom
         {
             building.ChangePaint(paint);
         }
+        // With Ideology, whatever the Morbid style has a look for wears it: sculptures,
+        // columns, tables, stools, altars and ideograms. A styled piece still takes paint
+        // (the style's graphic is tinted with the thing's draw colour), and a style needs no
+        // ideoligion to draw. Where the style has several looks for one def it picks by lot.
+        if (ModsConfig.IdeologyActive && SL_OptionalRoomDefOf.Morbid != null)
+        {
+            ThingStyleDef morbid = SL_OptionalRoomDefOf.Morbid.GetStyleForThingDef(def);
+            if (morbid != null)
+            {
+                thing.StyleDef = morbid;
+            }
+        }
         // Beds and caskets are the lair's own, so its people may use them and the player
         // must claim them. Nothing else is owned: a deathrest building of the lair's faction
         // would bind itself at spawn to any deathrester with capacity to spare, ahead of the

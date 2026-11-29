@@ -26,15 +26,11 @@ public static class SL_OptionalRoomDefOf
     [MayRequireIdeology]
     public static ThingDef Pew;
 
-    // The Morbid styles applied through Thing.StyleDef after the thing is spawned.
-    [MayRequireIdeology]
-    public static ThingStyleDef Morbid_AltarGrand;
+    // ----- Ideology: LairRoom.Make -----
 
+    // The style every piece of the lair wears where it has a look for it.
     [MayRequireIdeology]
-    public static ThingStyleDef Morbid_IdeogramA;
-
-    [MayRequireIdeology]
-    public static ThingStyleDef Morbid_Column;
+    public static StyleCategoryDef Morbid;
 
     // ----- Royalty: LairRoomWorker_ThroneRoom -----
 
