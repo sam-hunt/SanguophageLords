@@ -42,7 +42,7 @@ public class LairRoomWorker_Guardroom : LairRoomWorker
         // Beds, heads to the far wall.
         for (int forward = far - 2; forward >= -1; forward -= 2)
         {
-            room.TrySpawnOverPair(ThingDefOf.Bed, wall, forward, wall, forward + 1, Rot4.South, out _);
+            room.TrySpawnOverPair(HouseholdLayout.ServantBed(), wall, forward, wall, forward + 1, Rot4.South, out _);
         }
 
         // Guards either side of the door, looking across the room at whoever comes in.

@@ -15,7 +15,7 @@ namespace SanguophageLords;
 //                 F -1 and at F HalfDeep-1, so each side holds two cells
 //   cell          R 3..HalfAcross (three or four wide), F -HalfDeep..-2 and 0..HalfDeep-2
 //                 (three or four deep); a door in the wall line at the cell's middle row,
-//                 a bed against the outer wall with its head toward the far partition
+//                 a sleeping spot against the outer wall, head toward the far partition
 //   far end       the bloodletting couch at R 0, F HalfDeep-1..HalfDeep, head to the far wall,
 //                 with a small shelf of hemogen packs each side of it
 //   light         one blood torch, beside the entrance: the prison is meant to be dark
@@ -28,7 +28,7 @@ namespace SanguophageLords;
 // rows run one cell past the floor's edge (R HalfAcross+1) so a bulge in the outline cannot
 // leak one cell into the next. Whatever is built, the aisle and every doorway of the room stay
 // clear of it, so the room stays walkable. Prisoners are asked for in most cells (at least
-// one), and the prison bed of each is flagged for prisoners here, because bed ownership is
+// one), and each cell's sleeping spot is flagged for prisoners here, because bed ownership is
 // otherwise decided by whether the bed's region is already a prison cell, which it is not yet
 // at generation.
 public class LairRoomWorker_Prison : LairRoomWorker
@@ -131,7 +131,7 @@ public class LairRoomWorker_Prison : LairRoomWorker
         }
         room.TrySpawn(ThingDefOf.Door, door, Rot4.North, paint: room.Style.DoorPaint);
 
-        Thing bed = room.TrySpawnOver(ThingDefOf.Bed, side * halfAcross, lastRow - 1, side * halfAcross, lastRow, Rot4.South, room.StoneOrSteel(ThingDefOf.Bed));
+        Thing bed = room.TrySpawnOver(ThingDefOf.SleepingSpot, side * halfAcross, lastRow - 1, side * halfAcross, lastRow, Rot4.South);
         if (bed is Building_Bed prisonerBed)
         {
             prisonerBed.ForPrisoners = true;

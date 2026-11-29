@@ -61,9 +61,11 @@ public static class SL_LairDefOf
     // the reading table in the centre of the room (not rotatable).
     public static ThingDef Table3x3c;
 
-    // LairRoomWorker_Library: the stocked cases along the walls (2x1 and 1x1, stony-stuffable).
+    // LairRoomWorker_Library: the stocked cases along the walls (2x1, stony-stuffable).
     public static ThingDef Bookcase;
-    public static ThingDef BookcaseSmall;
+
+    // HouseholdLayout.ServantBed: the rusted bed some thralls and guards sleep in.
+    public static ThingDef AncientBed;
 
     // LairRoomWorker_Prison: the bloodletting couch. LairRoomWorker_Laboratory: the subject's
     // bed. Its medical flag is set by the def, so it reads as a clinic bed.

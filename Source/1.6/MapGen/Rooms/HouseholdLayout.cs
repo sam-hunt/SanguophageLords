@@ -48,6 +48,14 @@ internal static class HouseholdLayout
         }
     }
 
+    // The bed for a servant or guard: by lot one of the rusted ancient beds the lair's
+    // masters never replaced (Core's AncientBed: a usable Building_Bed, 1x2 like a bed, not
+    // stuffable, a little less restful), else an ordinary bed. Draw once per mirrored pair.
+    public static ThingDef ServantBed()
+    {
+        return Rand.Chance(0.4f) ? SL_LairDefOf.AncientBed : ThingDefOf.Bed;
+    }
+
     // True when a building (a table, say) stands on the cell, so an item there rests on it.
     public static bool HasBuilding(LairRoom room, IntVec3 c)
     {
