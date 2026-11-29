@@ -6,9 +6,9 @@ namespace SanguophageLords;
 // The draincasket room (Vanilla Races Expanded - Sanguophage only): where the lair bleeds its
 // captives. Draincaskets stand along both side walls facing each other across the room, a
 // blood torch between each pair, and against the far wall the hemogen vat they drain into
-// with a tap beside it. The vat is the source of the lair's hemogen pipe network, which
-// GenStep_LairUtilities runs from here to every casket of the room and on to the sanctum,
-// the deathrest chambers and the larder.
+// with a tap beside it. The vat is the source of the room's hemogen pipe network, which
+// GenStep_LairUtilities runs from it to the tap and to every casket and which stays inside
+// the room.
 //
 // Layout in the room's local frame (the def gives 7~9 square):
 //   far wall    vat (2x2) on cells -1..0 across, tap at +1: the room's focal piece

@@ -12,8 +12,8 @@
      1010  SL_PlaceStairwellExit the stairwell exit in the planned entrance hall
      1020  SL_LairContents       furnish every room and dress the causeway; room workers spawn
                                  the inhabitants
-     1025  SL_LairUtilities      lay the power conduits (and hemogen pipes with VRE) between
-                                 the furnished rooms
+     1025  SL_LairUtilities      lay the power conduits between the furnished rooms (and, with
+                                 VRE, the hemogen pipes inside the draincasket room)
      1030  SL_LairDefenders      the inhabitants' lords, room triggers and the lair's alarm
 
     The last five sit after vanilla's Plants (900) and RockChunks (970), so neither scatters

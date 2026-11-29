@@ -6,16 +6,15 @@ using Verse;
 namespace SanguophageLords;
 
 // The lair's hemogen pipe network, laid only when Vanilla Races Expanded - Sanguophage (VRE)
-// is active: the draincasket room's vat feeds a network that runs through the lair's
-// corridors to a tap beside the caskets of the sanctum and of each deathrest chamber, and to
-// a second vat in the larder. Run by GenStep_LairUtilities after the power net, routed by the
-// same GridRouter, avoiding the cells the conduits already took. The draincasket room's
-// worker places its own vat, tap and caskets; the terminals in the other rooms are placed
-// here, because those rooms' workers know nothing of VRE.
+// is active: pipes joining the draincasket room's vat to its tap and to each of its caskets.
+// The network stays inside that room. Nothing elsewhere needs it: the lair's deathrest
+// buildings are spawned full, and VRE lets any of them stand unconnected (a building off
+// the net only reports "not connected"). Run by GenStep_LairUtilities after the power net,
+// routed by the same GridRouter, avoiding the cells the conduits already took. The
+// draincasket room's worker places the vat, tap and caskets.
 //
 // Without VRE the program never asks for the draincasket room (its line carries a
-// MayRequire), and this does nothing. The rooms are found by their defs and role, never by
-// position.
+// MayRequire), and this does nothing. The room is found by its def, never by position.
 //
 // How a VRE network forms (VE Framework PipeSystem source, PipeNetManager.RegisterConnector
 // and CompResource.PostSpawnSetup): every building with a CompResource registers itself at
@@ -53,21 +52,6 @@ public static class LairHemogenNet
             return;
         }
 
-        foreach (LairRoom room in site.Rooms)
-        {
-            if (room.Def == SL_HemogenNetDefOf.SL_LairRoom_Larder)
-            {
-                room.TrySpawnAgainstWall(SL_HemogenNetDefOf.VRE_HemogenVat, room.At(0, room.HalfDeep));
-            }
-            else if (room.Plan.Role == PlanRole.Sanctum || room.Def == SL_HemogenNetDefOf.SL_LairRoom_DeathrestChamber)
-            {
-                // Beside the casket area: the free wall-side cell nearest a casket, else the
-                // far wall.
-                Thing casket = room.Spawned.FirstOrDefault(t => t.def == ThingDefOf.DeathrestCasket && t.Spawned);
-                room.TrySpawnAgainstWall(SL_HemogenNetDefOf.VRE_HemogenTap, casket != null ? casket.Position : room.At(0, room.HalfDeep));
-            }
-        }
-
         LairPlan plan = site.Plan;
         int[] cost = GenStep_LairUtilities.Costs(site);
         // Keep off the power lines where there is a way round: two lines in one cell draw
@@ -80,8 +64,12 @@ public static class LairHemogenNet
             }
         }
         var members = new List<Thing>();
-        foreach (Thing thing in GenStep_LairUtilities.LairBuildings(site).ToList())
+        foreach (Thing thing in drainRoom.Spawned)
         {
+            if (!thing.Spawned)
+            {
+                continue;
+            }
             if (thing.def == SL_HemogenNetDefOf.VRE_Draincasket || thing.def == SL_HemogenNetDefOf.VRE_HemogenVat || thing.def == SL_HemogenNetDefOf.VRE_HemogenTap)
             {
                 members.Add(thing);
@@ -109,7 +97,7 @@ public static class LairHemogenNet
         }
         if (Prefs.DevMode)
         {
-            Log.Message("[Sanguophage Lords] Hemogen network: " + route.Reached.Count(r => r) + " of " + targets.Count + " caskets, vats and taps reached from the draincasket room's vat; "
+            Log.Message("[Sanguophage Lords] Hemogen network: " + route.Reached.Count(r => r) + " of " + targets.Count + " caskets and taps reached from the draincasket room's vat; "
                 + route.Laid.Count + " pipe cells laid.");
         }
     }

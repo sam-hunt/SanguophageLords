@@ -28,18 +28,12 @@ public static class SL_HemogenNetDefOf
     [MayRequire(LairHemogenNet.PackageId)]
     public static ThingDef VRE_HemogenPipe;
 
-    // LairHemogenNet: pipe under carpet, or everywhere when the layout hides its lines.
+    // LairHemogenNet: pipe under carpet, or everywhere when the hiddenConduits setting is on.
     [MayRequire(LairHemogenNet.PackageId)]
     public static ThingDef VRE_UndergroundHemogenPipe;
 
-    // LairHemogenNet: the room whose vat feeds the network.
+    // LairHemogenNet: the room that holds the whole network.
     public static LairRoomDef SL_LairRoom_DraincasketRoom;
-
-    // LairHemogenNet: receives a vat.
-    public static LairRoomDef SL_LairRoom_Larder;
-
-    // LairHemogenNet: receives a tap beside its caskets, as the sanctum does.
-    public static LairRoomDef SL_LairRoom_DeathrestChamber;
 
     static SL_HemogenNetDefOf()
     {
