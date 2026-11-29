@@ -17,7 +17,7 @@ namespace SanguophageLords;
 //   inset 2     burgundy carpet, the edge of the dais
 //   inset 3-4   scarlet carpet
 //   inset 5+    red carpet under the great sarcophagus
-// The sarcophagus lies on the axis with its head to the far wall; a pair of small sculptures
+// The sarcophagus lies on the axis with its head to the far wall; a pair of small ornaments
 // kneel beside it. It is left empty: a sanguophage founder does not stay dead.
 //
 // Roof. At thirteen across the centre is as far from the wall as thick rock roof reaches, so
@@ -36,7 +36,7 @@ public class LairRoomWorker_Mausoleum : LairRoomWorker
         room.FloorRing(style.Carpet(1), 5, int.MaxValue);
 
         room.TrySpawnOver(ThingDefOf.Sarcophagus, 0, 0, 0, 1, Rot4.North, paint: style.Paint(0), quality: QualityCategory.Masterwork);
-        room.TrySpawnPair(SL_LairDefOf.SculptureSmall, 2, 0, Rot4.North, paint: style.Paint(1));
+        room.TrySpawnOrnamentPair(2, 0, Rot4.North, style.Paint(1));
 
         BuildRing(room);
 

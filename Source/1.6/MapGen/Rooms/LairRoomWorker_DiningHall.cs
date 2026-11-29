@@ -13,7 +13,7 @@ namespace SanguophageLords;
 //   of floor inside the door, to forward d-1, its foot open and the master's chair at (0, d)
 //   chairs      right +-2, every other table row
 //   lanes       right +-3 (and +-4 in the widest room), kept clear
-//   walls       right +-a: a torch, a two-cell shelf and a sculpture in a four-cell rhythm
+//   walls       right +-a: a torch, a two-cell shelf and an ornament in a four-cell rhythm
 // Tables come in fixed sizes. The table's length (7, 9 or 11) is cut into 3x3 tables and
 // rows of three 1x2 tables, taking 3 rows at a time unless that would leave one row over.
 // Items sit on a table cell like on a shelf, the engine placing no restriction on a spawn.
@@ -72,7 +72,7 @@ public class LairRoomWorker_DiningHall : LairRoomWorker
             Thing shelf = room.TrySpawnOverPair(ThingDefOf.Shelf, wall, forward + 1, wall, forward + 2, Rot4.West, out Thing mirrored, paint: style.Paint(0));
             HouseholdLayout.StockShelf(room, shelf, ThingDefOf.HemogenPack, 5);
             HouseholdLayout.StockShelf(room, mirrored, ThingDefOf.HemogenPack, 5);
-            room.TrySpawnPair(SL_LairDefOf.SculptureSmall, wall, forward + 3, Rot4.South, paint: style.Paint(1));
+            room.TrySpawnOrnamentPair(wall, forward + 3, Rot4.South, style.Paint(1));
         }
 
         room.TrySpawnPair(SL_LairDefOf.SculptureLarge, 1, far, Rot4.South, paint: style.Paint(0));

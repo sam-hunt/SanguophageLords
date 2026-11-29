@@ -13,7 +13,7 @@ namespace SanguophageLords;
 //   right -1..1,
 //   far-1..far         the grand throne against the far wall, facing the door
 //   right +-3, far-2   a sanguophage guard each, flanking the dais
-//   right +-3, far     a sculpture each beside the throne; the same pair inside the door
+//   right +-3, far     an ornament pair beside the throne; another inside the door
 //   right +-(wall-2)   columns every fourth cell down the hall, in mirrored pairs
 //   right +-wall       a blood torch level with each column, then a drape in the bay beyond
 //                      it; one harpsichord (harp where it does not fit) replaces the drape
@@ -54,8 +54,8 @@ public class LairRoomWorker_ThroneRoom : LairRoomWorker
         room.TrySpawnGuard(LairPawnTier.Sanguophage, room.At(3, far - 2));
         room.TrySpawnGuard(LairPawnTier.Sanguophage, room.At(-3, far - 2));
 
-        room.TrySpawnPair(SL_LairDefOf.SculptureSmall, 3, far, Rot4.South, paint: style.Paint(1));
-        room.TrySpawnPair(SL_LairDefOf.SculptureSmall, 3, -far, Rot4.North, paint: style.Paint(1));
+        room.TrySpawnOrnamentPair(3, far, Rot4.South, style.Paint(1));
+        room.TrySpawnOrnamentPair(3, -far, Rot4.North, style.Paint(1));
         room.TryTorch(room.At(wall, far));
         room.TryTorch(room.At(-wall, far));
 

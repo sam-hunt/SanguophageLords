@@ -13,11 +13,8 @@ public static class SL_LairDefOf
 {
     // ----- Sculpture -----
 
-    // LairRoomWorker_Processional: the sculpture in every other wall bay.
-    // LairRoomWorker_EntranceHall: the pair beside the arch. LairRoomWorker_DiningHall: the
-    // pair at the end of each wall rhythm. LairRoomWorker_Mausoleum: the pair kneeling beside
-    // the sarcophagus. LairRoomWorker_ThroneRoom: the pairs beside the throne and inside the
-    // door. LairRoomWorker_Gallery: the small bays.
+    // LairRoom.TrySpawnOrnamentPair: one of the kinds an ornament pair is drawn from.
+    // LairRoomWorker_Gallery: the small bays.
     public static ThingDef SculptureSmall;
 
     // LairRoomWorker_Sanctum: the pieces flanking each face. LairRoomWorker_Vestibule: the
@@ -31,6 +28,12 @@ public static class SL_LairDefOf
     // LairRoomWorker_Forecourt: the pair flanking the gate. LairRoomWorker_Gallery: the
     // centrepiece at the far end.
     public static ThingDef SculptureGrand;
+
+    // ----- Plants -----
+
+    // LairRoom.TryPottedRose: the pot (1x1, stony-stuffable) and the flower grown in it.
+    public static ThingDef PlantPot;
+    public static ThingDef Plant_Rose;
 
     // ----- Deathrest (Biotech) -----
 

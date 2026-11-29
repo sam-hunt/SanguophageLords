@@ -607,17 +607,89 @@ public sealed class LairRoom
         });
     }
 
+    // ----- Ornament -----
+
+    // A pair of small ornaments mirrored about the room's centre line, the kind drawn by lot
+    // so no two lairs dress their rooms alike: small sculptures, potted roses or, with
+    // Ideology, skullspikes. Both of a pair are always the same kind. The paint is for the
+    // sculptures; the other kinds keep their own colours.
+    public void TrySpawnOrnamentPair(int rightward, int forwardward, Rot4 localRot, ColorDef paint = null)
+    {
+        float lot = Rand.Value;
+        if (lot < 0.4f)
+        {
+            TryPottedRose(At(rightward, forwardward));
+            if (rightward != 0)
+            {
+                TryPottedRose(At(-rightward, forwardward));
+            }
+        }
+        else if (lot < 0.7f && ModsConfig.IdeologyActive)
+        {
+            TrySpawnPair(ThingDefOf.Skullspike, rightward, forwardward, localRot, ThingDefOf.Steel);
+        }
+        else
+        {
+            TrySpawnPair(SL_LairDefOf.SculptureSmall, rightward, forwardward, localRot, paint: paint);
+        }
+    }
+
+    // A plant pot of the lair's stone with a rose in bloom. The pot is set to roses, so a
+    // player who claims it keeps the same flower. Engine fact: a rose dies after 450000
+    // ticks without light enough to grow by (Plant.TickLong, dieIfNoSunlight), so a pot out
+    // of a torch's reach, or left after the torches burn down, withers in about a week.
+    public Thing TryPottedRose(IntVec3 c)
+    {
+        Thing pot = TrySpawn(SL_LairDefOf.PlantPot, c, Rot4.North);
+        if (pot == null)
+        {
+            return null;
+        }
+        if (pot is Building_PlantGrower grower)
+        {
+            grower.SetPlantDefToGrow(SL_LairDefOf.Plant_Rose);
+        }
+        var rose = (Plant)GenSpawn.Spawn(SL_LairDefOf.Plant_Rose, c, Map);
+        rose.Growth = 1f;
+        return pot;
+    }
+
     // ----- Light -----
 
+    // A blood torch lights ten cells around it, so two closer than this in one room add
+    // nothing but clutter. TryTorch refuses a cell nearer than this to a torch the room
+    // already has, which lets a worker ask for torches wherever its layout suggests them and
+    // still end up with only as many as the room needs.
+    private const int TorchGap = 8;
+
+    // A blood torch, or null where it does not fit or would stand within TorchGap of another
+    // of this room's torches. The torch's mirror image across the centre line does not count,
+    // so a pair flanking the axis always comes out whole.
     public Thing TryTorch(IntVec3 c)
     {
+        Local(c, out int rightward, out int forwardward);
+        IntVec3 twin = At(-rightward, forwardward);
+        for (int i = 0; i < spawned.Count; i++)
+        {
+            Thing other = spawned[i];
+            if (other.def != ThingDefOf.SanguphageMeetingTorch || other.Position == twin)
+            {
+                continue;
+            }
+            if (Math.Abs(other.Position.x - c.x) < TorchGap && Math.Abs(other.Position.z - c.z) < TorchGap)
+            {
+                return null;
+            }
+        }
         return TrySpawn(ThingDefOf.SanguphageMeetingTorch, c, Rot4.North);
     }
 
     // Blood torches standing against the walls, mirrored about the room's centre line and no
-    // closer together than the spacing. Cells in front of doorways are never used.
+    // closer together than the spacing (or TorchGap, when that is wider). Cells in front of
+    // doorways are never used.
     public void TorchesAlongWalls(int spacing)
     {
+        spacing = Math.Max(spacing, TorchGap);
         var placed = new List<IntVec3>();
         foreach (Thing thing in spawned)
         {
