@@ -21,6 +21,9 @@
       prey, their books and their servants.
     - Last the fillers (crypts, storerooms), which soak up whatever wall is left and give the
       outskirts their irregular edge.
+    The vault is switched off (chance 0): the lair's treasure is to come in loot crates, and
+    until those exist a treasury on top of the gallery, laboratory and library is more reward
+    than the fight earns. Its def and worker stay, ready for the crates.
     Rooms that need a DLC or mod are gated on their line with MayRequire. The room defs
     themselves carry no gate: they hold no player-facing text and reference optional content
     only from their workers.
@@ -93,6 +96,7 @@
       </li>
       <li>
         <room>SL_LairRoom_Vault</room>
+        <chance>0</chance>
       </li>
       <li>
         <room>SL_LairRoom_Gallery</room>
