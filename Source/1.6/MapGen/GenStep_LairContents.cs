@@ -4,8 +4,9 @@ using Verse;
 namespace SanguophageLords;
 
 // GenStep of SL_LairContents: runs each stamped room's worker, then the two safety nets every
-// room gets (doorways still connected, roof held up). Does nothing when the structure step
-// could not place a lair.
+// room gets (doorways still connected, roof held up), and last dresses the causeway, which
+// belongs to no room (LairApproach). Does nothing when the structure step could not place a
+// lair.
 //
 // Each worker runs inside its own try/catch: one room's exception must not leave every room
 // after it empty, and a lair with one bare room is still playable.
@@ -39,5 +40,6 @@ public class GenStep_LairContents : GenStep
                 Log.Message("[Sanguophage Lords] " + room.Def.defName + " at " + room.Center + ": removed " + removed + " blocking pieces, added " + columns + " roof columns.");
             }
         }
+        LairApproach.Dress(site);
     }
 }

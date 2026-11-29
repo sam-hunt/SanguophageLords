@@ -1,4 +1,3 @@
-using System;
 using RimWorld;
 using Verse;
 
@@ -13,9 +12,10 @@ namespace SanguophageLords;
 // one opening, the arch toward the river, is on the near side (negative forward):
 //   - A column at each corner of the stairwell. They are also what holds the roof over it:
 //     the hall is 15 to 17 across and the exit itself holds nothing up.
-//   - A runner of deep red carpet from the stairs to the arch, with a small sculpture either
-//     side of the arch.
+//   - A pair of small ornaments either side of the arch.
 //   - Blood torches along the walls, the first light the player sees.
+// The floor is left bare: the lair's carpet starts outside the arch, on the causeway
+// (LairApproach).
 public class LairRoomWorker_EntranceHall : LairRoomWorker
 {
     // Half the stairwell exit's 7x7 footprint.
@@ -27,8 +27,7 @@ public class LairRoomWorker_EntranceHall : LairRoomWorker
         room.TrySpawnPair(ThingDefOf.Column, corner, corner, Rot4.North, paint: room.Style.WallPaint);
         room.TrySpawnPair(ThingDefOf.Column, corner, -corner, Rot4.North, paint: room.Style.WallPaint);
 
-        room.Floor(room.Style.Carpet(1), (right, forward) => Math.Abs(right) <= 1 && forward < -StairsHalf);
-        room.TrySpawnPair(SL_LairDefOf.SculptureSmall, 3, -room.HalfDeep, Rot4.South, paint: room.Style.Paint(1));
+        room.TrySpawnOrnamentPair(3, -room.HalfDeep, Rot4.South, room.Style.Paint(1));
 
         room.TorchesAlongWalls(7);
     }

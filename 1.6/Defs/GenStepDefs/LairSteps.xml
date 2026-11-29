@@ -10,7 +10,8 @@
                                  Underground_RocksFromGrid (200) and Terrain (210) read it
      1000  SL_LairStructure      plan the lair and stamp rooms, walls, doors, floors, cavern, river
      1010  SL_PlaceStairwellExit the stairwell exit in the planned entrance hall
-     1020  SL_LairContents       furnish every room; room workers spawn the inhabitants
+     1020  SL_LairContents       furnish every room and dress the causeway; room workers spawn
+                                 the inhabitants
      1025  SL_LairUtilities      lay the power conduits (and hemogen pipes with VRE) between
                                  the furnished rooms
      1030  SL_LairDefenders      the inhabitants' lords, room triggers and the lair's alarm
