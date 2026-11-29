@@ -44,9 +44,9 @@ public static class SL_LairDefOf
     // bound to the sleeper in the casket.
     public static ThingDef Hemopump;
     public static ThingDef HemogenAmplifier;
-    public static ThingDef GlucosoidPump;
 
-    // LairRoomWorker_Sanctum: the fourth pump, bound like the others.
+    // LairRoomWorker_Sanctum: the master's further pumps, bound like the others.
+    public static ThingDef GlucosoidPump;
     public static ThingDef PsychofluidPump;
 
     // LairRoomWorker_Vault: the serum on the central display.

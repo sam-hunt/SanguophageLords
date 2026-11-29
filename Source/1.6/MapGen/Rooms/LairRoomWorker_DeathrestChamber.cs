@@ -6,11 +6,12 @@ namespace SanguophageLords;
 
 // A lesser deathrest chamber: a small round room beside the sanctum where one of the lair's
 // other sanguophages deathrests. The sanctum in miniature: the casket at the centre with its
-// head to the far wall, three pumps around it (one beyond the head, one either side), a round
+// head to the far wall, a hemopump and a hemogen amplifier either side of it, a round
 // band of scarlet carpet just inside the wall, and blood torches against the far wall.
 //
-// No accelerator here: at 800 W each they are the master's privilege, and leaving them out
-// keeps a pair of these chambers to 800 W together on the lair's power net.
+// Two deathrest buildings are a lesser sanguophage's lot. No accelerator here: at 800 W each
+// they are the master's privilege, and leaving them out keeps a pair of these chambers to
+// 400 W together on the lair's power net.
 public class LairRoomWorker_DeathrestChamber : LairRoomWorker
 {
     public override void Fill(LairRoom room)
@@ -27,9 +28,8 @@ public class LairRoomWorker_DeathrestChamber : LairRoomWorker
                 bound.Add(thing);
             }
         }
-        Bind(SL_LairDefOf.Hemopump, 0, 2, 0, 3, Rot4.North);
-        Bind(SL_LairDefOf.HemogenAmplifier, 2, 0, 3, 0, Rot4.East);
-        Bind(SL_LairDefOf.GlucosoidPump, -3, 0, -2, 0, Rot4.East);
+        Bind(SL_LairDefOf.Hemopump, 2, 0, 3, 0, Rot4.East);
+        Bind(SL_LairDefOf.HemogenAmplifier, -3, 0, -2, 0, Rot4.East);
 
         room.TorchesAlongWalls(5);
 
