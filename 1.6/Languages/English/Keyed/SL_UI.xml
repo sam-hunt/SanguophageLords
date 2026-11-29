@@ -19,4 +19,9 @@
   <SL_QuestWeight>{0} quest commonality: {1}</SL_QuestWeight>
   <SL_LairQuestWeightDesc>How often the storyteller offers the sanguophage lair quest, weighed against every other quest it could pick. Set to 0 to stop the quest being offered at all.</SL_LairQuestWeightDesc>
 
+  <!-- Settings: Lair. SL_LairSection is the section heading. -->
+  <SL_LairSection>Lair</SL_LairSection>
+  <SL_HiddenConduits>Hide conduits in lairs</SL_HiddenConduits>
+  <SL_HiddenConduitsDesc>Lay the lair's power conduits out of sight under the floor. When off, they run in the open along the halls and are hidden only under carpet. Applies to lairs generated from now on.</SL_HiddenConduitsDesc>
+
 </LanguageData>

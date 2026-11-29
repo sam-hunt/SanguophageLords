@@ -150,10 +150,10 @@ public class GenStep_LairUtilities : GenStep
         return target;
     }
 
-    // Lines are visible unless the layout hides them all; under carpet they are always hidden.
+    // Lines are visible unless the hiddenConduits setting hides them all; under carpet they are always hidden.
     public static bool Hidden(LairSite site, IntVec3 c)
     {
-        if (site.Layout.hiddenConduits)
+        if (SanguophageLordsMod.Settings.hiddenConduits)
         {
             return true;
         }

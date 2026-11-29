@@ -36,11 +36,13 @@ public partial class SanguophageLordsSettings : ModSettings
     {
         base.ExposeData();
         ExposeQuestSettings();
+        ExposeLairSettings();
     }
 
     public void ResetToDefaults()
     {
         ResetQuestSettings();
+        ResetLairSettings();
     }
 
     public void DoWindowContents(Rect inRect)
@@ -71,6 +73,7 @@ public partial class SanguophageLordsSettings : ModSettings
         listing.Gap();
 
         DrawQuestsSection(listing);
+        DrawLairSection(listing);
 
         Text.Font = prevFont;
         contentHeight = listing.CurHeight;
@@ -91,6 +94,20 @@ public partial class SanguophageLordsSettings : ModSettings
         listing.Label(label);
         Text.Font = GameFont.Small;
         listing.Gap(6f);
+    }
+
+    // One labelled checkbox row in the house style: the label with the default suffix when the value
+    // matches the default, and the description as a hover tooltip.
+    private static bool CheckboxRow(Listing_Standard listing, string labelKey, string descKey,
+        bool value, bool defaultValue)
+    {
+        string label = labelKey.Translate();
+        if (value == defaultValue)
+        {
+            label += "SL_DefaultSuffix".Translate();
+        }
+        listing.CheckboxLabeled(label, ref value, tooltip: descKey.Translate());
+        return value;
     }
 
     // One labelled slider row in the house style: "Subject property: value" with the description as a

@@ -30,9 +30,9 @@
     dark in marble as in slate; floors keep the stone's own colour, which is what tells one
     lair from another.
 
-    hiddenConduits is left at its default (false): the power conduits, and the hemogen pipes
-    with Vanilla Races Expanded - Sanguophage, run visibly along the halls as in the marketing
-    art, and only go hidden under carpet.
+    Whether the power conduits, and the hemogen pipes with Vanilla Races Expanded - Sanguophage,
+    run visibly along the halls or are hidden is the mod setting hiddenConduits (default visible,
+    as in the marketing art; always hidden under carpet), not a def field.
   -->
   <SanguophageLords.LairLayoutDef>
     <defName>SL_Lair</defName>
