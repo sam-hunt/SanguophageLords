@@ -31,7 +31,8 @@ public static class SL_LairDefOf
 
     // ----- Plants -----
 
-    // LairRoom.TryPottedRose: the pot (1x1, stony-stuffable) and the flower grown in it.
+    // LairRoom.TryPottedRose (ornament pairs, the library's walls): the pot (1x1,
+    // stony-stuffable) and the flower grown in it.
     public static ThingDef PlantPot;
     public static ThingDef Plant_Rose;
 
@@ -40,7 +41,7 @@ public static class SL_LairDefOf
     // LairRoomWorker_Sanctum: the accelerators before and behind the casket.
     public static ThingDef DeathrestAccelerator;
 
-    // LairRoomWorker_Sanctum and LairRoomWorker_DeathrestChamber: the pumps and amplifier
+    // LairRoomWorker_Sanctum and LairRoomWorker_DeathrestChamber: the pump and amplifier
     // bound to the sleeper in the casket.
     public static ThingDef Hemopump;
     public static ThingDef HemogenAmplifier;

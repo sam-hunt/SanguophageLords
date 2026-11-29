@@ -7,8 +7,8 @@ namespace SanguophageLords;
 
 // The library: the centuries-old minds of the lair keep their reading here. A reading table
 // under a round of carpet, ringed by chairs, with a great sculpture on the far wall between
-// two blood torches, and bookcases lining every wall that is left. The books are the room's
-// loot: a dozen across the cases, a couple of them fine.
+// two blood torches, and bookcases and potted roses by turns along every wall that is left.
+// The books are the room's loot: half a dozen across the cases, one of them fine.
 //
 // Layout in the room's local frame (right R, forward F, centre 0,0):
 //   far wall      large sculpture at R 0, a torch either side of it
@@ -16,13 +16,15 @@ namespace SanguophageLords;
 //   side walls    a torch at F 0 on each
 //   centre        3x3 table (R,F -1..1), chairs at (+-1,-2), (+-1,+2) and (+-2,0), facing it
 //   carpet        three concentric rounds, the brightest under the table
-//   everywhere else along the walls: bookcases, in whatever stretches of wall the above leave
+//   everywhere else along the walls: bookcases and roses, in whatever stretches of wall the
+//   above leave
 // Bookcases are not placed from coordinates. WallSideCells names every free floor cell with a
 // wall beside it and the map direction of that wall; cells sharing a wall direction and a
-// distance from the room's centre line form a run, and each run is cut into two-cell cases
-// from the end nearest the centre line, with a small case for a single cell left over. That
-// is what makes the cases follow an octagon's stepped corners, and it needs no knowledge of
-// the room's size or shape. Cases face away from the wall.
+// distance from the room's centre line form a run, and each run is cut, from the end nearest
+// the centre line, into a rhythm of a two-cell case, a potted rose and a bare cell; a cell
+// that cannot start a case takes a rose instead. That is what makes the cases follow an
+// octagon's stepped corners, and it needs no knowledge of the room's size or shape. Cases
+// face away from the wall.
 //
 // Rooms 13 across and deep have a centre more than 6.9 cells from any wall, so they get four
 // columns at (+-3,+-3), outside the ring of chairs. Smaller rooms are all within reach of a
@@ -30,8 +32,8 @@ namespace SanguophageLords;
 // room with many cases has a book or two in each and one with few has them fuller.
 public class LairRoomWorker_Library : LairRoomWorker
 {
-    private const int BookCount = 12;
-    private const int FineBooks = 2;
+    private const int BookCount = 6;
+    private const int FineBooks = 1;
 
     public override void Fill(LairRoom room)
     {
@@ -123,9 +125,10 @@ public class LairRoomWorker_Library : LairRoomWorker
         return cases;
     }
 
-    // Cuts a stretch of consecutive wall cells, ordered by position along the wall, into cases.
-    // Cells on the negative side of the centre line are cut from their upper end, so both
-    // halves of a wall start at the centre.
+    // Cuts a stretch of consecutive wall cells, ordered by position along the wall, into the
+    // wall's rhythm: a two-cell case, a potted rose, a bare cell. Cells on the negative side
+    // of the centre line are cut from their upper end, so both halves of a wall start at the
+    // centre and mirror each other.
     private static void FillChunk(LairRoom room, List<IntVec3> chunk, Rot4 wallSide, ColorDef paint, List<Building_Bookcase> cases)
     {
         if (chunk.Count == 0)
@@ -140,29 +143,24 @@ public class LairRoomWorker_Library : LairRoomWorker
             chunk.Reverse();
         }
         Rot4 face = wallSide.Opposite;
-        for (int i = 0; i < chunk.Count; i++)
+        int i = 0;
+        while (i < chunk.Count)
         {
-            Thing placed;
+            Thing placed = null;
             if (i + 1 < chunk.Count)
             {
                 placed = room.TrySpawnOver(SL_LairDefOf.Bookcase, CellRect.FromLimits(chunk[i], chunk[i + 1]), face, room.StoneOrSteel(SL_LairDefOf.Bookcase), paint);
-                if (placed != null)
-                {
-                    i++;
-                }
-            }
-            else
-            {
-                placed = null;
-            }
-            if (placed == null)
-            {
-                placed = room.TrySpawnOver(SL_LairDefOf.BookcaseSmall, CellRect.SingleCell(chunk[i]), face, room.StoneOrSteel(SL_LairDefOf.BookcaseSmall), paint);
             }
             if (placed is Building_Bookcase bookcase)
             {
                 cases.Add(bookcase);
+                i += 2;
             }
+            if (i < chunk.Count)
+            {
+                room.TryPottedRose(chunk[i]);
+            }
+            i += 2;
         }
     }
 
