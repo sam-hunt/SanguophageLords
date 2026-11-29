@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 using Verse.AI.Group;
@@ -15,7 +16,11 @@ namespace SanguophageLords;
 // only external violence sets (Pawn_MindState.Notify_DamageTaken); a master lost between two
 // polls counts as hurt too. It polls every rare tick (250 ticks) instead of hooking pawn
 // events, because vanilla has no event for "woke up" or "was captured" that a thing can hear
-// without Harmony, and the alarm does not need to be instant.
+// without Harmony, and the alarm does not need to be instant. TickRare must not call its base:
+// Thing inherits Entity.TickRare, which throws NotImplementedException (only ThingWithComps
+// overrides it), and the exception would end every poll before it began.
+//
+// Raising it logs a warning naming the cause, so a playtest shows when and why a lair roused.
 //
 // A defender counts as
 //  - dormant while it deathrests or its lord is still in LordToil_LairSleep. The lord's state,
@@ -70,7 +75,6 @@ public class LairAlarm : Thing
 
     public override void TickRare()
     {
-        base.TickRare();
         int now = Find.TickManager.TicksGame;
         bool masterHurt = false;
         for (int i = entries.Count - 1; i >= 0; i--)
@@ -85,7 +89,7 @@ public class LairAlarm : Thing
             }
             if (entry.tier == LairPawnTier.Master && entry.pawn.mindState.lastHarmTick >= configuredTick)
             {
-                Raise();
+                Raise("the master was harmed");
                 return;
             }
             if (entry.dormant && !IsDormant(entry.pawn))
@@ -93,7 +97,7 @@ public class LairAlarm : Thing
                 entry.dormant = false;
                 if (entry.tier == LairPawnTier.Master)
                 {
-                    Raise();
+                    Raise("the master woke");
                     return;
                 }
                 if (entry.tier == LairPawnTier.Sanguophage && raiseAtTick < 0)
@@ -102,9 +106,17 @@ public class LairAlarm : Thing
                 }
             }
         }
-        if (masterHurt || losses >= lossesToRaise || (raiseAtTick >= 0 && now >= raiseAtTick))
+        if (masterHurt)
         {
-            Raise();
+            Raise("the master was lost");
+        }
+        else if (losses >= lossesToRaise)
+        {
+            Raise(losses + " defenders were lost");
+        }
+        else if (raiseAtTick >= 0 && now >= raiseAtTick)
+        {
+            Raise("a sanguophage woke " + LairDefenseRules.AlarmDelayTicks + " ticks ago");
         }
     }
 
@@ -117,12 +129,13 @@ public class LairAlarm : Thing
         }
     }
 
-    private void Raise()
+    private void Raise(string cause)
     {
         if (Destroyed)
         {
             return;
         }
+        Log.Warning("[Sanguophage Lords] Lair alarm raised: " + cause + ". " + entries.Count(e => e.dormant) + " of " + entries.Count + " remaining defenders were still dormant.");
         if (entries.Exists(e => e.dormant))
         {
             Messages.Message("MessageSleepingPawnsWokenUp".Translate(lairFaction.def.pawnsPlural).CapitalizeFirst(), MessageTypeDefOf.ThreatBig);
