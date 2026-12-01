@@ -4,7 +4,7 @@ using Verse;
 
 namespace SanguophageLords;
 
-// The sanctum: the great octagonal chamber at the end of the processional, where the lair's
+// The sanctum: the great round chamber at the end of the processional, where the lair's
 // master deathrests. It is the room the Biotech reference art is built around, and is laid
 // out the same way, in the room's local frame with the casket at the centre:
 //
@@ -18,12 +18,12 @@ namespace SanguophageLords;
 //     across, so its centre is far beyond the 6.9 cells thick rock roof spans from the walls,
 //     and these four bring every cell back within reach of a holder.
 //   - A two-cell ring of scarlet carpet circles the whole group, six cells out from the
-//     centre whatever the chamber's size, an octagon parallel to the walls.
+//     centre whatever the chamber's size, a circle like the walls (LairRoom.FloorBand).
 //   - Each side that has a doorway gets a pair of ornaments flanking it; a side with none
 //     gets a single one where the door would be. Each side draws its own kind, a large
-//     sculpture at most (LairRoom.DrawOrnament). The diagonal faces between them, which
-//     never hold a door, get an ornament at the middle of each, the far pair and the near
-//     pair each of one kind. Blood torches line the walls.
+//     sculpture at most (LairRoom.DrawOrnament). The four arcs of wall between them,
+//     which never hold a door, get an ornament at the middle of each, the far pair and the
+//     near pair each of one kind. Blood torches line the walls.
 //   - Four more torches stand inside the columns, a pair flanking each accelerator: the
 //     walls' torches reach eight cells and the chamber's middle is further than that from
 //     any wall. They go in after the walls' so they do not thin those out.
@@ -60,8 +60,9 @@ public class LairRoomWorker_Sanctum : LairRoomWorker
         room.TrySpawnPair(ThingDefOf.Column, 4, 4, Rot4.North, paint: room.Style.WallPaint);
         room.TrySpawnPair(ThingDefOf.Column, 4, -4, Rot4.North, paint: room.Style.WallPaint);
 
-        // The four faces of the octagon a door can be in, as (right, forward) of the floor
-        // cell just inside the middle of each, with the step along that face.
+        // The four flat faces a door can be in, as (right, forward) of the floor cell just
+        // inside the middle of each, with the step along that face. The chamber is as deep
+        // as it is across, so one half size reaches all four.
         FlankFace(room, 0, -half, 1, 0);
         FlankFace(room, 0, half, 1, 0);
         FlankFace(room, -half, 0, 0, 1);
@@ -83,7 +84,7 @@ public class LairRoomWorker_Sanctum : LairRoomWorker
         }
     }
 
-    // An ornament at the middle of each of the two diagonal faces on the far side (toward 1)
+    // An ornament at the middle of each of the two arcs of wall on the far side (toward 1)
     // or the near side (toward -1): the outermost floor cell on the diagonal from the centre.
     private static void FlankDiagonals(LairRoom room, int toward)
     {

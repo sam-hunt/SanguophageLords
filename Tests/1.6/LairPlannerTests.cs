@@ -33,7 +33,7 @@ public class LairPlannerTests
             Forecourt = Request("forecourt", PlanRole.Forecourt, PlanWalls.Open),
             Vestibule = Request("vestibule", PlanRole.Vestibule, PlanWalls.Built, Shape(RoomShapeKind.Rect, 7, 7, 4, 5)),
             Processional = Request("processional", PlanRole.Processional, PlanWalls.Built, Shape(RoomShapeKind.Rect, 7, 7, 15, 21)),
-            Sanctum = Request("sanctum", PlanRole.Sanctum, PlanWalls.Built, Shape(RoomShapeKind.Octagon, 21, 25, 21, 25)),
+            Sanctum = Request("sanctum", PlanRole.Sanctum, PlanWalls.Built, Shape(RoomShapeKind.Round, 21, 25, 21, 25)),
             Corridor = Request("corridor", PlanRole.Corridor, PlanWalls.Built),
         };
         parms.Processional.MaxChildren = 4;

@@ -13,8 +13,10 @@
       def and each corridor from the room it leads to.
     - Vestibule and Processional share one width so they read as one hall with a door across
       it. Seven leaves a three-cell carpet between two rows of columns.
-    - Sanctum: at 21 to 25 across its centre is further from the walls than thick rock roof
-      can span (6.9 cells), so its worker must ring the casket with columns.
+    - Sanctum: round, because everything in it is set out in rings around the casket, and a
+      shape with its own width and depth would not stay regular. At 21 to 25 across its
+      centre is further from the walls than thick rock roof can span (6.9 cells), so its
+      worker must ring the casket with columns.
     maxChildren is how many further rooms may hang off a room: the processional takes two
     mirrored pairs along its sides, the sanctum one room on each free face.
   -->
@@ -73,9 +75,8 @@
     <maxChildren>3</maxChildren>
     <shapes>
       <li>
-        <kind>Octagon</kind>
+        <kind>Round</kind>
         <across>21~25</across>
-        <deep>21~25</deep>
       </li>
     </shapes>
     <!--
