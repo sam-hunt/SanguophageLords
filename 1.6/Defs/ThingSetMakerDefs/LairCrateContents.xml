@@ -11,6 +11,11 @@
     archite capsule 700, deathrest capacity serum 1000. A genepack is worth what its genes
     are: 250 to 450 for most, 1000 for a rare one, taken as 350 here.
 
+    Genepacks are only in the hemogenic crates. A genepack outside a gene bank deteriorates,
+    which a sealed machine crate can be imagined to prevent and a stone chest cannot, so the
+    stone crates hold what keeps: coin, gold, jade, hemogen and medicine. Their rare lots (a
+    fuller purse of silver, a second lot of gold) are priced at a genepack's 350.
+
     Average worth of one crate, which is what the room defs' chances are balanced against:
       SL_LairCrateContents            one draw                          about 160
       SL_LairCrateLargeContents       a hoard, and 6 in 10 a second lot about 600
@@ -96,10 +101,10 @@
             <fixedParams>
               <filter>
                 <thingDefs>
-                  <li>Genepack</li>
+                  <li>Silver</li>
                 </thingDefs>
               </filter>
-              <countRange>1</countRange>
+              <countRange>300~400</countRange>
             </fixedParams>
           </thingSetMaker>
         </li>
@@ -166,10 +171,10 @@
                   <fixedParams>
                     <filter>
                       <thingDefs>
-                        <li>Genepack</li>
+                        <li>Gold</li>
                       </thingDefs>
                     </filter>
-                    <countRange>1</countRange>
+                    <countRange>30~40</countRange>
                   </fixedParams>
                 </thingSetMaker>
               </li>
