@@ -107,7 +107,12 @@ namespace SLHarness
                 case 3:
                     if (frames == 1) Step("camera", SetupCamera);
                     if (frames == 90) Step("shot", Shot);
-                    if (frames > 240) { Step("shot-check", () => L($"(b) screenshot exists={File.Exists(shotPath)} path={shotPath}")); phase = 90; frames = 0; }
+                    if (frames > 240)
+                    {
+                        Step("shot-check", () => L($"(b) screenshot exists={File.Exists(shotPath)} path={shotPath}"));
+                        if (PB("crates", false) && lairMap != null) Step("crates", () => CheckCrates(lairMap));
+                        phase = 90; frames = 0;
+                    }
                     break;
                 case 90:
                     if (frames < 30) break;
@@ -391,6 +396,40 @@ namespace SLHarness
             string path = Path.Combine(outDir, "sl-lair.schematic.png");
             File.WriteAllBytes(path, EncodePng(rgb, W, H));
             L($"(c) schematic PNG {W}x{H} ({k}px/cell) -> {path}");
+        }
+
+        // crates=1: exercise every lair crate after the screenshot. Logs what each holds, what its
+        // right-click menu offers a baseliner and a sanguophage standing beside it, and what
+        // opening it leaves on the floor. The lair mod is not referenced, so its own members
+        // (CanBeOpenedBy, OpenBy) are reached by name.
+        static void CheckCrates(Map map)
+        {
+            var crates = map.listerThings.AllThings.OfType<Building_Crate>().Where(t => t.def.defName.StartsWith("SL_Lair")).ToList();
+            L($"crates: {crates.Count} on the map");
+            foreach (Building_Crate crate in crates)
+            {
+                string held = string.Join(", ", crate.GetDirectlyHeldThings().Select(t => t.LabelCap + " ($" + (t.MarketValue * t.stackCount).ToString("F0") + ")"));
+                L($"crate {crate.def.defName} at {crate.Position} stuff={crate.Stuff?.defName ?? "none"} canOpen={crate.CanOpen} graphic={crate.Graphic.path} holds: {held}");
+                var canBeOpenedBy = crate.GetType().GetMethod("CanBeOpenedBy");
+                var openBy = crate.GetType().GetMethod("OpenBy");
+                foreach (string kindName in new[] { "Colonist", "Sanguophage" })
+                {
+                    PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamed(kindName);
+                    Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfPlayer, forceGenerateNewPawn: true));
+                    IntVec3 at = CellFinder.StandableCellNear(crate.Position, map, 3f);
+                    GenSpawn.Spawn(pawn, at, map);
+                    string options = string.Join(" | ", crate.GetFloatMenuOptions(pawn).Select(o => o.Label + (o.Disabled ? " [disabled]" : "")));
+                    L($"  {kindName} ({pawn.genes?.Xenotype?.defName}): allowed={canBeOpenedBy?.Invoke(crate, new object[] { pawn })} own menu: {options}");
+                    if (openBy != null) openBy.Invoke(crate, new object[] { pawn });
+                    L($"  after OpenBy({kindName}): hasContents={crate.HasAnyContents} graphic={crate.Graphic.path}");
+                    pawn.Destroy();
+                }
+                if (crate.HasAnyContents)
+                {
+                    crate.Open();
+                    L($"  after Open(): hasContents={crate.HasAnyContents} graphic={crate.Graphic.path}");
+                }
+            }
         }
 
         static void LogStats(Map map)

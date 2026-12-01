@@ -30,7 +30,9 @@ unblocked or roof columns added, and the power net's supply against demand.
 Switches (environment variables, see the head of `run.sh`): `SL_DLC` adds DLC to the pinned
 list (Biotech is always on), `SL_PR=1` adds Harmony and Progress Renderer, `SL_PORTAL=0`
 generates without a stairwell, `SL_TIMEOUT`, `SL_MAXPX`, `SL_ROOFS`, `SL_BRIGHT`,
-`SL_CLEARFOG`.
+`SL_CLEARFOG`. `SL_CRATES=1` exercises every loot crate after the screenshot: `harness.log`
+then lists what each held, what its right-click menu offered a baseliner and a sanguophage,
+and whether each could open it.
 
 How it works: `run.sh` builds `SLHarness.csproj` against the installed game's assemblies,
 copies the mod into the game's `Mods/SLHarness`, swaps `ModsConfig.xml` for a pinned list

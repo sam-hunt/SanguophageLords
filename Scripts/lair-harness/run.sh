@@ -9,6 +9,7 @@
 #   SL_MAXPX=2000                             long side of outputs      SL_TIMEOUT=300  seconds
 #   SL_DEF=SL_Lair                            MapGeneratorDef to generate
 #   SL_ROOFS=1 / SL_BRIGHT=0 / SL_CLEARFOG=0  render toggles (see Harness.cs)
+#   SL_CRATES=1                               after the screenshot, open every loot crate and log it
 # Outputs: $SL_HARNESS_WORK/out/, by default /tmp/sl-harness/out/ (view.png is the one to look at)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -87,6 +88,7 @@ pr=${SL_PR:-0}
 roofs=${SL_ROOFS:-0}
 bright=${SL_BRIGHT:-1}
 clearfog=${SL_CLEARFOG:-1}
+crates=${SL_CRATES:-0}
 P
 rm -rf "$CFGDIR/SLHarness/out"
 [ -f "$LOG" ] && mv -f "$LOG" "$LOG.prev"
