@@ -11,9 +11,10 @@ namespace SanguophageLords;
 // The room has no walls of its own; in its local frame the facade is the far side (positive
 // forward) and the cavern the near side. The middle three cells are the causeway's line to
 // the gate and stay clear; LairApproach carpets the last two of them before the gate.
-//   - A large stele either side of the gate, hard against the facade: the lair's dead named
-//     at its door. Steles, not sculpture, so the first thing a visitor meets is worth little
-//     (about 150 silver each in stone, where a grand sculpture is 850).
+//   - A large stele either side of the gate, hard against the facade and two cells clear of
+//     the gate's carpet: the lair's dead named at its door, in the lair's bare stone like the
+//     facade behind them. Steles, not sculpture, so the first thing a visitor meets is worth
+//     little (about 150 silver each in stone, where a grand sculpture is 850).
 //   - Blood torches beside the gate and toward the ends of the facade.
 //   - A row of columns along the open edge facing the river, a colonnade the causeway passes
 //     through. They also carry the cavern roof out from the facade.
@@ -22,10 +23,9 @@ public class LairRoomWorker_Forecourt : LairRoomWorker
     public override void Fill(LairRoom room)
     {
         int back = room.HalfDeep;
-        ColorDef accent = room.Style.Paint(0);
-        // 2x2 pieces: three and four cells out from the axis, in the two rows by the facade.
-        room.TrySpawnOver(ThingDefOf.SteleLarge, 3, back - 1, 4, back, Rot4.South, paint: accent);
-        room.TrySpawnOver(ThingDefOf.SteleLarge, -4, back - 1, -3, back, Rot4.South, paint: accent);
+        // 2x2 pieces: four and five cells out from the axis, in the two rows by the facade.
+        room.TrySpawnOver(ThingDefOf.SteleLarge, 4, back - 1, 5, back, Rot4.South);
+        room.TrySpawnOver(ThingDefOf.SteleLarge, -5, back - 1, -4, back, Rot4.South);
 
         room.TryTorch(room.At(2, back));
         room.TryTorch(room.At(-2, back));
