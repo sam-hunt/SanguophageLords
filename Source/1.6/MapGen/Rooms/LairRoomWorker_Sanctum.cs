@@ -12,7 +12,8 @@ namespace SanguophageLords;
 //     bed's rotation points to its foot: BedUtility.GetSleepingSlotPos).
 //   - Six deathrest buildings radiate from it: an accelerator before and behind it on the
 //     axis, and two pumps either side. All are bound to the master, whose deathrest lines then
-//     draw to each of them.
+//     draw to each of them. The psychofluid pump gives way to a second glucosoid pump when
+//     Hemophage Warcasket is active (LairCompat).
 //   - Four columns stand around that group. They are the roof: the chamber is 21 to 25 cells
 //     across, so its centre is far beyond the 6.9 cells thick rock roof spans from the walls,
 //     and these four bring every cell back within reach of a holder.
@@ -49,7 +50,7 @@ public class LairRoomWorker_Sanctum : LairRoomWorker
         Bind(SL_LairDefOf.Hemopump, -4, 1, -3, 1, Rot4.East);
         Bind(SL_LairDefOf.HemogenAmplifier, 3, 1, 4, 1, Rot4.East);
         Bind(SL_LairDefOf.GlucosoidPump, -4, -2, -3, -2, Rot4.East);
-        Bind(SL_LairDefOf.PsychofluidPump, 3, -2, 4, -2, Rot4.East);
+        Bind(LairCompat.HemophageWarcasketActive ? SL_LairDefOf.GlucosoidPump : SL_LairDefOf.PsychofluidPump, 3, -2, 4, -2, Rot4.East);
 
         room.TrySpawnPair(ThingDefOf.Column, 4, 4, Rot4.North, paint: room.Style.WallPaint);
         room.TrySpawnPair(ThingDefOf.Column, 4, -4, Rot4.North, paint: room.Style.WallPaint);
