@@ -150,6 +150,10 @@
     trained hand (Shooting and Melee clamped into the ranges below, PawnGenerator), good-quality
     gear, advanced weapons, and a better chance of implants and a cape. Always in the lair's
     deep red.
+    Always implanted, on the budget and tags of Royalty's stellic guards (StellicGuardBase,
+    PawnKinds_Empire.xml: 1000~4000, at most four): bionics from Core's Advanced tag, and with
+    Royalty the Empire's own implants (ImplantEmpireCommon, ImplantEmpireRoyal), which match
+    nothing without it. No PainCauser implants (the mindscrew).
     Its gear money reaches spacer kit. SpacerMilitary is Core's marine and recon armour;
     PrestigeCombatGear (Royalty's prestige armours) and UltratechMelee (Royalty's monosword,
     zeushammer and plasmasword, 2000 each) match nothing without Royalty. A weapon is only
@@ -195,11 +199,17 @@
     <invFoodDef>HemogenPack</invFoodDef>
     <combatEnhancingDrugsChance>0.2</combatEnhancingDrugsChance>
     <combatEnhancingDrugsCount>1~2</combatEnhancingDrugsCount>
-    <techHediffsChance>0.35</techHediffsChance>
-    <techHediffsMoney>800~2500</techHediffsMoney>
+    <techHediffsChance>1</techHediffsChance>
+    <techHediffsMoney>1000~4000</techHediffsMoney>
+    <techHediffsMaxAmount>4</techHediffsMaxAmount>
     <techHediffsTags>
       <li>Advanced</li>
+      <li>ImplantEmpireCommon</li>
+      <li>ImplantEmpireRoyal</li>
     </techHediffsTags>
+    <techHediffsDisallowTags>
+      <li>PainCauser</li>
+    </techHediffsDisallowTags>
     <itemQuality>Good</itemQuality>
     <weaponMoney>1200~2600</weaponMoney>
     <weaponTags>
