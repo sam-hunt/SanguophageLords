@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using RimWorld;
 using Verse;
@@ -26,6 +27,10 @@ namespace SanguophageLords;
 // injuries of age are rolled without asking the genes (AgeInjuryUtility, from
 // PawnGenerator.GenerateInitialHediffs; a gene's preventPermanentWounds only acts on wounds
 // taken in play), so they are taken back off a pawn whose genes would have healed them.
+// The thrall kind requires a pawn capable of violence, and a xenotype whose genes rule
+// violence out (the highmate's) can never satisfy it: the generator gives up after 120 tries
+// and throws. Those xenotypes are left out of the lot, and a failed generation only leaves
+// the vessel empty.
 // Corpse.Age has a setter, which is how vanilla backdates the corpses it generates; a time of
 // death before the game began is an ordinary negative tick.
 public static class LairBurial
@@ -66,7 +71,20 @@ public static class LairBurial
         {
             ForceNoIdeoGear = true,
         };
-        Pawn pawn = PawnGenerator.GeneratePawn(request);
+        Pawn pawn;
+        try
+        {
+            pawn = PawnGenerator.GeneratePawn(request);
+        }
+        catch (Exception e)
+        {
+            Log.Warning("[Sanguophage Lords] Could not generate a " + xenotype.defName + " to bury: " + e.Message);
+            return false;
+        }
+        if (pawn == null)
+        {
+            return false;
+        }
         pawn.inventory?.DestroyAll();
         pawn.apparel?.DestroyAll();
         pawn.equipment?.DestroyAllEquipment();
@@ -114,9 +132,11 @@ public static class LairBurial
         }
     }
 
-    // Any xenotype but the lair's own, baseliners included.
+    // Any xenotype but the lair's own that can serve as a thrall, baseliners included.
     private static XenotypeDef OtherXenotype()
     {
-        return DefDatabase<XenotypeDef>.AllDefsListForReading.Where(x => x != XenotypeDefOf.Sanguophage).RandomElementWithFallback(XenotypeDefOf.Baseliner);
+        return DefDatabase<XenotypeDef>.AllDefsListForReading
+            .Where(x => x != XenotypeDefOf.Sanguophage && !x.AllGenes.Any(g => (g.disabledWorkTags & WorkTags.Violent) != 0))
+            .RandomElementWithFallback(XenotypeDefOf.Baseliner);
     }
 }
