@@ -25,6 +25,13 @@ namespace SanguophageLords;
 //
 // Loot: three to five genepacks in the banks (each bank holds up to ten) and the machines
 // themselves.
+//
+// The room's doors belong to the lair (LairRoom.OwnDoors) and its banks have auto-load
+// switched off. WorkGiver_HaulToGeneBank sends a colonist with any loose genepack to the
+// nearest reachable bank that auto-loads, whoever owns the bank, so an open laboratory drew
+// the player's haulers through the lair to stock it. The owned door puts the banks out of
+// reach until the player breaks in; auto-load off keeps them from filling afterwards until
+// the player claims a bank and switches it back on.
 public class LairRoomWorker_Laboratory : LairRoomWorker
 {
     private const int MaxBanks = 4;
@@ -57,6 +64,7 @@ public class LairRoomWorker_Laboratory : LairRoomWorker
         room.TorchesAlongWalls(4);
 
         StockBanks(banks);
+        room.OwnDoors();
     }
 
     // Genepacks are made by the game's own recipe (a random gene set rolled in PostMake) and
@@ -66,6 +74,14 @@ public class LairRoomWorker_Laboratory : LairRoomWorker
         if (banks.Count == 0)
         {
             return;
+        }
+        foreach (Thing bank in banks)
+        {
+            CompGenepackContainer container = bank.TryGetComp<CompGenepackContainer>();
+            if (container != null)
+            {
+                container.autoLoad = false;
+            }
         }
         int packs = Rand.RangeInclusive(3, 5);
         for (int i = 0; i < packs; i++)

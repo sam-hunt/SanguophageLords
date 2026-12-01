@@ -32,7 +32,8 @@ namespace SanguophageLords;
 // otherwise decided by whether the bed's region is already a prison cell, which it is not yet
 // at generation.
 //
-// The cell doors are the only doors in the lair with an owner: they belong to its faction.
+// The cell doors belong to the lair's faction, which few of its doors do (the laboratory's
+// are the others, LairRoom.OwnDoors).
 // A door with a faction opens for a pawn only if GenAI.MachinesLike(door faction, pawn)
 // (Building_Door.PawnCanOpen), which is false for that faction's own prisoners and for its
 // enemies. So the captives stay in their cells, the thralls walk in and out, and the player

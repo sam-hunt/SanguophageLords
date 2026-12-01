@@ -587,6 +587,25 @@ public sealed class LairRoom
         return placed;
     }
 
+    // ----- Doors -----
+
+    // Gives every door of this room to the lair's faction. A door with an owner opens only
+    // for a pawn GenAI.MachinesLike(door faction, pawn) accepts (Building_Door.PawnCanOpen),
+    // so the lair's people walk through and the player's cannot, and since ordinary jobs path
+    // without bashing doors (TraverseParms.For(pawn)), what lies behind is out of reach of the
+    // colony's work until the door is broken down or, with the defenders dealt with, claimed.
+    // Doors are unowned unless a worker asks: anyone can open them.
+    public void OwnDoors()
+    {
+        foreach (PlanConnection connection in Site.Plan.ConnectionsOf(Plan))
+        {
+            foreach (IntVec3 c in connection.Cells)
+            {
+                c.GetDoor(Map)?.SetFaction(Site.Faction);
+            }
+        }
+    }
+
     // ----- Inhabitants -----
     // Each returns null when the pawn could not be made or placed; workers carry on without.
 
