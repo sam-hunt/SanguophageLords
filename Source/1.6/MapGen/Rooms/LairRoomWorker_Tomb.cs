@@ -60,7 +60,7 @@ public class LairRoomWorker_Tomb : LairRoomWorker
             {
                 Rot4 head = side > 0 ? Rot4.East : Rot4.West;
                 Thing sarcophagus = room.TrySpawnOver(ThingDefOf.Sarcophagus, side * wall, forward, side * (wall - 1), forward, head);
-                if (sarcophagus != null && bodies < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(sarcophagus))
+                if (sarcophagus != null && bodies < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(room, sarcophagus))
                 {
                     bodies++;
                 }

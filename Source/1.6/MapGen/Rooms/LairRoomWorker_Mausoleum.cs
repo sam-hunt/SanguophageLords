@@ -39,7 +39,7 @@ public class LairRoomWorker_Mausoleum : LairRoomWorker
         room.FloorRing(style.Carpet(1), 5, int.MaxValue);
 
         Thing sarcophagus = room.TrySpawnOver(ThingDefOf.Sarcophagus, 0, 0, 0, 1, Rot4.North, paint: style.Paint(0), quality: QualityCategory.Masterwork);
-        LairBurial.TryInter(sarcophagus, elder: true);
+        LairBurial.TryInter(room, sarcophagus, elder: true);
         room.TrySpawnOrnamentPair(2, 0, Rot4.North, style.Paint(1));
 
         BuildRing(room);

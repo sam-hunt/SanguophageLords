@@ -76,7 +76,7 @@ public class LairRoomWorker_Crypt : LairRoomWorker
             }
             placed++;
             last = spot.Key;
-            MaybeInter(sarcophagus, bodies);
+            MaybeInter(room, sarcophagus, bodies);
         }
     }
 
@@ -100,7 +100,7 @@ public class LairRoomWorker_Crypt : LairRoomWorker
             if (grave != null)
             {
                 placed++;
-                MaybeInter(grave, bodies);
+                MaybeInter(room, grave, bodies);
             }
         }
         return placed > 0;
@@ -234,9 +234,9 @@ public class LairRoomWorker_Crypt : LairRoomWorker
         }
     }
 
-    private static void MaybeInter(Thing vessel, int[] bodies)
+    private static void MaybeInter(LairRoom room, Thing vessel, int[] bodies)
     {
-        if (bodies[0] < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(vessel))
+        if (bodies[0] < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(room, vessel))
         {
             bodies[0]++;
         }
