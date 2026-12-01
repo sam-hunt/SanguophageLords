@@ -43,7 +43,9 @@ public class LairCrateExtension : DefModExtension
 //    designator and vanilla's float menu option, and offers its own float menu option instead
 //    (Thing.GetFloatMenuOptions, reached through FloatMenuOptionProvider_FromThing). That
 //    option starts SL_OpenLairCrate (JobDriver_OpenLairCrate), which ends in OpenBy; OpenBy
-//    lifts the lock for the one call. A locked crate destroyed with its contents inside takes
+//    lifts the lock for the one call. The Open designator is not offered on a locked crate:
+//    JobDriver_Open deletes the designation from a thing whose CanOpen is false, so offering
+//    it would need a designation and work giver of the crate's own. A locked crate destroyed with its contents inside takes
 //    them with it, or breaking it open would be the way round the lock. (A crate cannot be
 //    claimed, and so not deconstructed, while its contents are unknown: Building_Casket.)
 public class Building_LairCrate : Building_Crate
@@ -88,18 +90,46 @@ public class Building_LairCrate : Building_Crate
         {
             return;
         }
+        if (OpenUnlocked())
+        {
+            pawn.records.Increment(RecordDefOf.ContainersOpened);
+        }
+    }
+
+    // Opens the crate past its lock. Returns whether there was anything to open.
+    private bool OpenUnlocked()
+    {
         unlocked = true;
         try
         {
-            if (CanOpen)
+            if (!CanOpen)
             {
-                Open();
-                pawn.records.Increment(RecordDefOf.ContainersOpened);
+                return false;
             }
+            Open();
+            return true;
         }
         finally
         {
             unlocked = false;
+        }
+    }
+
+    // Vanilla's dev gizmo (Building_Casket.GetGizmos) is gated on CanOpen like everything
+    // else, so a locked crate gets its own.
+    public override IEnumerable<Gizmo> GetGizmos()
+    {
+        foreach (Gizmo gizmo in base.GetGizmos())
+        {
+            yield return gizmo;
+        }
+        if (DebugSettings.ShowDevGizmos && RequiredGene != null && HasAnyContents)
+        {
+            yield return new Command_Action
+            {
+                defaultLabel = "DEV: Open",
+                action = () => OpenUnlocked(),
+            };
         }
     }
 
