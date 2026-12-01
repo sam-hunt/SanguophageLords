@@ -31,6 +31,13 @@ namespace SanguophageLords;
 // one), and each cell's sleeping spot is flagged for prisoners here, because bed ownership is
 // otherwise decided by whether the bed's region is already a prison cell, which it is not yet
 // at generation.
+//
+// The cell doors are the only doors in the lair with an owner: they belong to its faction.
+// A door with a faction opens for a pawn only if GenAI.MachinesLike(door faction, pawn)
+// (Building_Door.PawnCanOpen), which is false for that faction's own prisoners and for its
+// enemies. So the captives stay in their cells, the thralls walk in and out, and the player
+// has to break a cell door down, or claim it once the lair's defenders are dealt with, to
+// reach a captive.
 public class LairRoomWorker_Prison : LairRoomWorker
 {
     private const float PrisonerChance = 0.75f;
@@ -129,7 +136,11 @@ public class LairRoomWorker_Prison : LairRoomWorker
             }
             room.TrySpawn(ThingDefOf.Wall, c, Rot4.North, paint: room.Style.WallPaint);
         }
-        room.TrySpawn(ThingDefOf.Door, door, Rot4.North, paint: room.Style.DoorPaint);
+        Thing cellDoor = room.TrySpawn(ThingDefOf.Door, door, Rot4.North, paint: room.Style.DoorPaint);
+        if (cellDoor != null)
+        {
+            cellDoor.SetFaction(room.Site.Faction);
+        }
 
         Thing bed = room.TrySpawnOver(ThingDefOf.SleepingSpot, side * halfAcross, lastRow - 1, side * halfAcross, lastRow, Rot4.South);
         if (bed is Building_Bed prisonerBed)
