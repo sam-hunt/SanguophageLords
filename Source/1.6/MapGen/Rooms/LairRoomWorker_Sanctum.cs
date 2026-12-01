@@ -8,7 +8,8 @@ namespace SanguophageLords;
 // master deathrests. It is the room the Biotech reference art is built around, and is laid
 // out the same way, in the room's local frame with the casket at the centre:
 //
-//   - The casket lies on the axis, head toward the far wall.
+//   - The casket lies on the axis and faces the entrance, its head toward the far wall (a
+//     bed's rotation points to its foot: BedUtility.GetSleepingSlotPos).
 //   - Six deathrest buildings radiate from it: an accelerator before and behind it on the
 //     axis, and two pumps either side. All are bound to the master, whose deathrest lines then
 //     draw to each of them.
@@ -32,7 +33,7 @@ public class LairRoomWorker_Sanctum : LairRoomWorker
         int half = room.HalfAcross;
         room.FloorBand(room.Style.Carpet(0), CarpetRadius, CarpetRadius + 2);
 
-        Thing casket = room.TrySpawnOver(ThingDefOf.DeathrestCasket, 0, -1, 0, 0, Rot4.North);
+        Thing casket = room.TrySpawnOver(ThingDefOf.DeathrestCasket, 0, -1, 0, 0, Rot4.South);
         var bound = new List<Thing>();
         void Bind(ThingDef def, int right1, int forward1, int right2, int forward2, Rot4 localRot)
         {
