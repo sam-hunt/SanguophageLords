@@ -9,16 +9,17 @@ namespace SanguophageLords;
 //
 // Layout in the room's local frame (right -wall..wall, forward -deep..deep), for the seven to
 // nine cells across the def gives it:
-//   right 0, +-1   carpet runner from the door to the far wall, the walking aisle
+//   right 0, +-1   red carpet runner from the door to the foot of the stele, the walking
+//                  aisle; the lair's scarlet is kept for its spine and its master
 //   right +-2      burgundy carpet edging, only in the nine-wide rooms (seven-wide ones have
 //                  no spare cell for it between the aisle and the sarcophagi)
 //   right +-wall   sarcophagi lying across the side rows (two cells long, so they take
 //                  right wall-1..wall), heads to the wall, one every second cell, blood torches
 //                  standing in every other gap against the wall
 //   far wall       a grand stele filling the end of the aisle (right -1..1, the last three
-//                  rows), a torch in each far corner
-// Sarcophagi are the lair's own stone, unpainted: these are the household's dead, and the
-// scarlet is kept for the founder in the mausoleum. A few hold a desiccated corpse
+//                  rows) on bare floor, a torch in each far corner
+// Stele and sarcophagi are the lair's own stone, unpainted: these are the household's dead,
+// and the scarlet is kept for the founder in the mausoleum. A few hold a desiccated corpse
 // (LairBurial.TryInter); most are empty.
 //
 // Facing and footprints. A sarcophagus is 1x2 and rotatable; LairRoom.TrySpawnOver is given
@@ -36,11 +37,20 @@ public class LairRoomWorker_Tomb : LairRoomWorker
         int wall = room.HalfAcross;
         int deep = room.HalfDeep;
 
+        // The focal piece. A room too short for the stele (or one with a door in its far wall)
+        // gets an ornament at the aisle's end instead.
+        Thing stele = room.TrySpawnOver(ThingDefOf.SteleGrand, -1, deep - 2, 1, deep, Rot4.North);
+        if (stele == null)
+        {
+            room.TrySpawnOrnament(room.DrawOrnament(SL_LairDefOf.SculptureLarge), 0, deep, Rot4.North, style.Paint(1));
+        }
+
+        int aisleEnd = stele != null ? deep - 3 : deep;
         if (wall >= 4)
         {
             room.Floor(style.Carpet(2), (right, forward) => Math.Abs(right) == 2);
         }
-        room.Floor(style.Carpet(0), (right, forward) => Math.Abs(right) <= 1);
+        room.Floor(style.Carpet(1), (right, forward) => Math.Abs(right) <= 1 && forward <= aisleEnd);
 
         int bodies = 0;
         int gap = 0;
@@ -63,13 +73,5 @@ public class LairRoomWorker_Tomb : LairRoomWorker
         }
         room.TryTorch(room.At(wall, deep));
         room.TryTorch(room.At(-wall, deep));
-
-        // The focal piece. A room too short for the stele (or one with a door in its far wall)
-        // gets a sculpture at the aisle's end instead.
-        Thing stele = room.TrySpawnOver(ThingDefOf.SteleGrand, -1, deep - 2, 1, deep, Rot4.North, paint: style.Paint(1));
-        if (stele == null)
-        {
-            room.TrySpawn(SL_LairDefOf.SculptureLarge, 0, deep, Rot4.North, paint: style.Paint(1));
-        }
     }
 }
