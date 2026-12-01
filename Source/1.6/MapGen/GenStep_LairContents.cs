@@ -4,8 +4,8 @@ using Verse;
 namespace SanguophageLords;
 
 // GenStep of SL_LairContents: runs each stamped room's worker, places the loot crates its def
-// allows (LairRoom.TrySpawnCrates), then runs the two safety nets every room gets (doorways
-// still connected, roof held up), and last dresses the gate and the causeway, which belong to
+// allows (LairRoom.TrySpawnCrates), then runs the three safety nets every room gets (floor
+// within reach of a torch, doorways still connected, roof held up), and last dresses the gate and the causeway, which belong to
 // no room (LairApproach). Does nothing when the structure step could not place a lair.
 //
 // Each worker runs inside its own try/catch: one room's exception must not leave every room
@@ -34,11 +34,12 @@ public class GenStep_LairContents : GenStep
             {
                 Log.Error("[Sanguophage Lords] Furnishing the " + room.Def.defName + " room at " + room.Center + " failed: " + e);
             }
+            int torches = room.EnsureLit();
             int removed = room.EnsureWalkable();
             int columns = room.EnsureRoofSupport();
-            if (Prefs.DevMode && (removed > 0 || columns > 0))
+            if (Prefs.DevMode && (torches > 0 || removed > 0 || columns > 0))
             {
-                Log.Message("[Sanguophage Lords] " + room.Def.defName + " at " + room.Center + ": removed " + removed + " blocking pieces, added " + columns + " roof columns.");
+                Log.Message("[Sanguophage Lords] " + room.Def.defName + " at " + room.Center + ": added " + torches + " torches, removed " + removed + " blocking pieces, added " + columns + " roof columns.");
             }
         }
         LairApproach.Dress(site);

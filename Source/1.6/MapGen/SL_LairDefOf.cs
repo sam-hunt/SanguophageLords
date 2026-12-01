@@ -22,11 +22,9 @@ public static class SL_LairDefOf
     // chair. LairRoomWorker_Vault: the pair on the far wall. LairRoomWorker_Library: the
     // focal piece on the far wall. LairRoomWorker_Mausoleum: the sculptures of the ring around
     // the founder's sarcophagus. LairRoomWorker_Tomb: the piece standing in for the far-wall
-    // stele in a room too short for it. LairRoomWorker_Gallery: the large bays.
+    // stele in a room too short for it. LairRoomWorker_Gallery: the large bays and the piece
+    // at the far end.
     public static ThingDef SculptureLarge;
-
-    // LairRoomWorker_Gallery: the centrepiece at the far end.
-    public static ThingDef SculptureGrand;
 
     // ----- Plants -----
 

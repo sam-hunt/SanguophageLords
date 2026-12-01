@@ -19,8 +19,10 @@
       above and below works only if it fits (a lair without it generates unpowered).
     - Then the rooms that make it a lair rather than a tomb: where its masters keep their
       prey, their books and their servants.
-    - Last the fillers (crypts, storerooms), which soak up whatever wall is left and give the
-      outskirts their irregular edge.
+    - Last the crypts, fillers which soak up whatever wall is left and give the outskirts
+      their irregular edge.
+    There are no storerooms: what the lair has worth taking is in its loot crates, so its
+    supplies are not laid out on shelves as well.
     The vault is switched off (chance 0): the lair's treasure comes in loot crates scattered
     through its rooms (each room def's crates list; 1.6/Defs/ThingDefs/LairCrates.xml), and a
     treasury on top of those, the gallery, the laboratory and the library is more reward than
@@ -32,7 +34,8 @@
     Paints and carpets are listed strongest first; workers take index 0 for the piece a room
     is about and later entries for what stands around it. Walls are painted so the lair is as
     dark in marble as in slate; floors keep the stone's own colour, which is what tells one
-    lair from another.
+    lair from another. Drapes hang black (vanilla's black paint is the colour of panthera
+    leather, the darkest cloth or leather there is, so no dark material is needed for it).
 
     Whether the power conduits, and the hemogen pipes with Vanilla Races Expanded - Sanguophage,
     run visibly along the halls or are hidden is the mod setting hiddenConduits (default visible,
@@ -80,9 +83,6 @@
       <li>
         <room>SL_LairRoom_Prison</room>
       </li>
-      <li>
-        <room>SL_LairRoom_Larder</room>
-      </li>
       <li MayRequire="vanillaracesexpanded.sanguophage">
         <room>SL_LairRoom_DraincasketRoom</room>
       </li>
@@ -107,13 +107,10 @@
         <room>SL_LairRoom_Crypt</room>
         <count>2~4</count>
       </li>
-      <li>
-        <room>SL_LairRoom_Storeroom</room>
-        <count>1~2</count>
-      </li>
     </rooms>
     <wallPaint>Structure_Slate</wallPaint>
     <doorPaint>Structure_Scarlet</doorPaint>
+    <drapePaint>Structure_Black</drapePaint>
     <furniturePaints>
       <li>Structure_Scarlet</li>
       <li>Structure_Red</li>

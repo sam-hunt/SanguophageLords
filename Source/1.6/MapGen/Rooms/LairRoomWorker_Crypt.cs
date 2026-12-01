@@ -16,8 +16,9 @@ namespace SanguophageLords;
 //             accepts a spade (Diggable), else the arrangement falls back to niches
 //   ossuary   one sarcophagus and a crowd of urns heaped in a corner
 // Light is one blood torch, sometimes two. Sarcophagi are the lair's stone, unpainted, like
-// everything else in a room cut from the rock. Sarcophagi and graves sometimes hold a
-// desiccated corpse (LairBurial.TryInter). Skulls and bones: neither Core nor Biotech has a
+// everything else in a room cut from the rock. Each sarcophagus or grave may hold a
+// desiccated corpse (LairBurial.TryInter), and one of them always does: a crypt is never
+// just empty boxes. Skulls and bones: neither Core nor Biotech has a
 // decoration item for them (the skull item and skullspike are Ideology), so there are none.
 public class LairRoomWorker_Crypt : LairRoomWorker
 {
@@ -26,7 +27,7 @@ public class LairRoomWorker_Crypt : LairRoomWorker
 
     public override void Fill(LairRoom room)
     {
-        var bodies = new int[1];
+        var bodies = new Tally();
         switch (Rand.RangeInclusive(0, 2))
         {
             case 1:
@@ -45,16 +46,33 @@ public class LairRoomWorker_Crypt : LairRoomWorker
                 Urns(room, Rand.RangeInclusive(1, 2));
                 break;
         }
+        if (bodies.Count == 0)
+        {
+            foreach (Thing vessel in bodies.Empty.InRandomOrder())
+            {
+                if (LairBurial.TryInter(room, vessel))
+                {
+                    break;
+                }
+            }
+        }
         Torches(room);
     }
 
-    private static void Niches(LairRoom room, int[] bodies)
+    // The room's burials so far: how many vessels are occupied, and the ones that are not.
+    private sealed class Tally
+    {
+        public readonly List<Thing> Empty = new List<Thing>();
+        public int Count;
+    }
+
+    private static void Niches(LairRoom room, Tally bodies)
     {
         Niche(room, Rand.RangeInclusive(2, 3), bodies);
     }
 
     // Sarcophagi lined along the wall direction with the most room for them, one cell apart.
-    private static void Niche(LairRoom room, int count, int[] bodies)
+    private static void Niche(LairRoom room, int count, Tally bodies)
     {
         List<KeyValuePair<IntVec3, Rot4>> spots = SpotsAlongBestWall(room, ThingDefOf.Sarcophagus.size.z);
         int placed = 0;
@@ -80,7 +98,7 @@ public class LairRoomWorker_Crypt : LairRoomWorker
         }
     }
 
-    private static bool Graves(LairRoom room, int[] bodies)
+    private static bool Graves(LairRoom room, Tally bodies)
     {
         List<KeyValuePair<IntVec3, Rot4>> spots = SpotsAlongBestWall(room, ThingDefOf.Grave.size.z);
         int placed = 0;
@@ -234,11 +252,15 @@ public class LairRoomWorker_Crypt : LairRoomWorker
         }
     }
 
-    private static void MaybeInter(LairRoom room, Thing vessel, int[] bodies)
+    private static void MaybeInter(LairRoom room, Thing vessel, Tally bodies)
     {
-        if (bodies[0] < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(room, vessel))
+        if (bodies.Count < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(room, vessel))
         {
-            bodies[0]++;
+            bodies.Count++;
+        }
+        else
+        {
+            bodies.Empty.Add(vessel);
         }
     }
 }

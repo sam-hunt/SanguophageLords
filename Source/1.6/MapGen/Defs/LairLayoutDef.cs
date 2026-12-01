@@ -43,6 +43,8 @@ public class LairLayoutDef : Def
     // Paint over the lair's stone. Null leaves the stone its own colour.
     public ColorDef wallPaint;
     public ColorDef doorPaint;
+    // The colour of hung cloth (the throne room's drapes). Null leaves the cloth its own.
+    public ColorDef drapePaint;
     // Paints for furniture, strongest accent first; workers index into it.
     public List<ColorDef> furniturePaints = new List<ColorDef>();
     // Carpet terrains by defName, brightest first. Names rather than references because the

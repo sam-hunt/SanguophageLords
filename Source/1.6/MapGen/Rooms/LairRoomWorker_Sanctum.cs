@@ -21,7 +21,12 @@ namespace SanguophageLords;
 //     centre whatever the chamber's size, an octagon parallel to the walls.
 //   - Each side that has a doorway gets a pair of ornaments flanking it; a side with none
 //     gets a single one where the door would be. Each side draws its own kind, a large
-//     sculpture at most (LairRoom.DrawOrnament). Blood torches line the walls.
+//     sculpture at most (LairRoom.DrawOrnament). The diagonal faces between them, which
+//     never hold a door, get an ornament at the middle of each, the far pair and the near
+//     pair each of one kind. Blood torches line the walls.
+//   - Four more torches stand inside the columns, a pair flanking each accelerator: the
+//     walls' torches reach eight cells and the chamber's middle is further than that from
+//     any wall. They go in after the walls' so they do not thin those out.
 //
 // Power: the buildings here draw 2200 W between them (800 W per accelerator, 100 W for each
 // pump and the casket); the utilities step connects them to the lair's power net.
@@ -62,12 +67,32 @@ public class LairRoomWorker_Sanctum : LairRoomWorker
         FlankFace(room, -half, 0, 0, 1);
         FlankFace(room, half, 0, 0, 1);
 
+        FlankDiagonals(room, 1);
+        FlankDiagonals(room, -1);
+
         room.TorchesAlongWalls(6);
+        foreach (int forward in new[] { 3, -4 })
+        {
+            room.TryTorch(room.At(2, forward), spaced: false);
+            room.TryTorch(room.At(-2, forward), spaced: false);
+        }
 
         if (casket != null)
         {
             room.TrySpawnDeathrester(LairPawnTier.Master, casket, bound);
         }
+    }
+
+    // An ornament at the middle of each of the two diagonal faces on the far side (toward 1)
+    // or the near side (toward -1): the outermost floor cell on the diagonal from the centre.
+    private static void FlankDiagonals(LairRoom room, int toward)
+    {
+        int reach = room.HalfAcross;
+        while (reach > 0 && !room.Contains(room.At(reach, toward * reach)))
+        {
+            reach--;
+        }
+        room.TrySpawnOrnamentPair(reach, toward * reach, Rot4.South, room.Style.Paint(0), SL_LairDefOf.SculptureLarge);
     }
 
     private static void FlankFace(LairRoom room, int right, int forward, int stepRight, int stepForward)

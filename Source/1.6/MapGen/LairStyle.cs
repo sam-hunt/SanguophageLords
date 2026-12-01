@@ -28,6 +28,8 @@ public sealed class LairStyle
 
     public ColorDef DoorPaint { get; private set; }
 
+    public ColorDef DrapePaint { get; private set; }
+
     private readonly List<ColorDef> furniturePaints = new List<ColorDef>();
     private readonly List<TerrainDef> carpets = new List<TerrainDef>();
 
@@ -47,6 +49,7 @@ public sealed class LairStyle
             Hewn = rock.building?.leaveTerrain ?? rock.building?.naturalTerrain,
             WallPaint = layout.wallPaint,
             DoorPaint = layout.doorPaint,
+            DrapePaint = layout.drapePaint,
         };
         style.furniturePaints.AddRange(layout.furniturePaints);
         foreach (string name in layout.carpets)

@@ -707,26 +707,31 @@ public sealed class LairRoom
 
     // ----- Ornament -----
 
-    // An ornament is one of three kinds, drawn by lot so no two lairs dress their rooms alike:
-    // a sculpture, a potted rose or, with Ideology, a skullspike. Every ornamental sculpture
+    // An ornament is one of four kinds, drawn by lot so no two lairs dress their rooms alike:
+    // a sculpture, a potted rose, an urn of the lair's stone or, with Ideology, a skullspike
+    // (whose share goes to the sculpture without it). Every ornamental sculpture
     // in the lair goes through the lot, small or large, except the pieces a room is about
     // (the gate's, the gallery's): a worker names the sculpture it would like and takes what
     // the lot gives.
 
     // Draws the kind for one ornament or one matched set of them: the sculpture given, a
-    // plant pot or a skullspike.
+    // plant pot, an urn or a skullspike.
     public ThingDef DrawOrnament(ThingDef sculpture)
     {
         float lot = Rand.Value;
-        if (lot < 0.4f)
+        if (lot < 0.3f)
         {
             return SL_LairDefOf.PlantPot;
         }
-        return lot < 0.7f && ModsConfig.IdeologyActive ? ThingDefOf.Skullspike : sculpture;
+        if (lot < 0.5f)
+        {
+            return ThingDefOf.Urn;
+        }
+        return lot < 0.75f && ModsConfig.IdeologyActive ? ThingDefOf.Skullspike : sculpture;
     }
 
     // Places an ornament of a drawn kind. The paint is for a sculpture; the other kinds keep
-    // their own colours.
+    // their own colours (an urn the lair's bare stone, TrySpawn's default).
     public Thing TrySpawnOrnament(ThingDef kind, int rightward, int forwardward, Rot4 localRot, ColorDef paint = null)
     {
         if (kind == SL_LairDefOf.PlantPot)
@@ -775,20 +780,29 @@ public sealed class LairRoom
 
     // ----- Light -----
 
-    // A blood torch lights ten cells around it, so two closer than this in one room add
-    // nothing but clutter. TryTorch refuses a cell nearer than this to a torch the room
-    // already has, which lets a worker ask for torches wherever its layout suggests them and
-    // still end up with only as many as the room needs.
+    // A blood torch lights the floor out to eight cells from it, whatever stands between
+    // short of a wall (measured on the glow grid by the harness: a column casts no shadow).
+    private const int TorchReach = 8;
+
+    // Two torches closer than this in one room add little but clutter. TryTorch refuses a
+    // cell nearer than this to a torch the room already has, which lets a worker ask for
+    // torches wherever its layout suggests them and still end up with only as many as the
+    // room needs.
     private const int TorchGap = 8;
+
+    // EnsureLit adds a torch only where it brings at least this many dark cells into the
+    // light: a few dim cells in a corner are not worth a torch.
+    private const int MinCellsLitByExtraTorch = 4;
 
     // A blood torch, or null where it does not fit or would stand within TorchGap of another
     // of this room's torches. The torch's mirror image across the centre line does not count,
-    // so a pair flanking the axis always comes out whole.
-    public Thing TryTorch(IntVec3 c)
+    // so a pair flanking the axis always comes out whole. A worker that places a deliberate
+    // group closer together than the gap (the sanctum's inner four) passes spaced: false.
+    public Thing TryTorch(IntVec3 c, bool spaced = true)
     {
         Local(c, out int rightward, out int forwardward);
         IntVec3 twin = At(-rightward, forwardward);
-        for (int i = 0; i < spawned.Count; i++)
+        for (int i = 0; spaced && i < spawned.Count; i++)
         {
             Thing other = spawned[i];
             if (other.def != ThingDefOf.SanguphageMeetingTorch || other.Position == twin)
@@ -869,6 +883,8 @@ public sealed class LairRoom
     }
 
     // ----- Safety nets, run by the contents step after every worker -----
+    // In the order the step runs them: light, then walkability (which may take a torch back
+    // off a cell it blocked), then roof support.
 
     // Every doorway of the room must be able to reach every other across its floor. If a
     // worker's furniture cut one off, the most recently placed pieces are removed until the
@@ -928,6 +944,74 @@ public sealed class LairRoom
             }
         }
         return true;
+    }
+
+    // No stretch of the room's floor should lie beyond the reach of its torches. While a
+    // torch against a wall would bring enough dark floor into the light, one goes on the
+    // free wall-side cell that lights the most of it, and on that cell's mirror image.
+    // Returns how many torches were added. It does nothing for a room whose def keeps it dark
+    // (LairRoomDef.keepDark), for a one-wide corridor, which a torch would block, or for floor
+    // no wall-side cell can reach: a worker with a room that deep lights its middle itself.
+    public int EnsureLit()
+    {
+        if (Def.keepDark || (Plan.Role == PlanRole.Corridor && HalfAcross < 1))
+        {
+            return 0;
+        }
+        var dark = new HashSet<IntVec3>(Plan.Cells);
+        foreach (Thing thing in spawned)
+        {
+            if (thing.def == ThingDefOf.SanguphageMeetingTorch && !thing.Destroyed)
+            {
+                dark.RemoveWhere(c => InTorchReach(thing.Position, c));
+            }
+        }
+        int added = 0;
+        for (int guard = 0; guard < 8 && dark.Count >= MinCellsLitByExtraTorch; guard++)
+        {
+            IntVec3 best = IntVec3.Invalid;
+            IntVec3 bestTwin = IntVec3.Invalid;
+            int bestGain = 0;
+            foreach (KeyValuePair<IntVec3, Rot4> side in WallSideCells())
+            {
+                IntVec3 c = side.Key;
+                Local(c, out int rightward, out int forwardward);
+                IntVec3 twin = At(-rightward, forwardward);
+                bool pair = rightward != 0 && IsFree(twin);
+                int gain = 0;
+                foreach (IntVec3 d in dark)
+                {
+                    if (InTorchReach(c, d) || (pair && InTorchReach(twin, d)))
+                    {
+                        gain++;
+                    }
+                }
+                if (gain > bestGain)
+                {
+                    best = c;
+                    bestTwin = pair ? twin : IntVec3.Invalid;
+                    bestGain = gain;
+                }
+            }
+            if (bestGain < MinCellsLitByExtraTorch)
+            {
+                break;
+            }
+            foreach (IntVec3 c in new[] { best, bestTwin })
+            {
+                if (c.IsValid && TryTorch(c, spaced: false) != null)
+                {
+                    dark.RemoveWhere(d => InTorchReach(c, d));
+                    added++;
+                }
+            }
+        }
+        return added;
+    }
+
+    private static bool InTorchReach(IntVec3 torch, IntVec3 c)
+    {
+        return (torch - c).LengthHorizontalSquared <= TorchReach * TorchReach;
     }
 
     // Thick rock roof falls where it is too far from anything that holds it up, the moment a

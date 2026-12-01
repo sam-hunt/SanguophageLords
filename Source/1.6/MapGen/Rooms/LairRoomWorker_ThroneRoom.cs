@@ -32,7 +32,9 @@ namespace SanguophageLords;
 // of it. The harpsichord's offset (0,0,2) points along its rotation, so it takes the local
 // direction toward the room's centre; the harp's (0,0,-1) points opposite, so it takes the
 // direction of its wall. A drape takes the direction of the wall it hangs on, as vanilla's
-// throne room resolver gives it. Footprints of even size are placed by LairRoom.TrySpawnOver, which
+// throne room resolver gives it, and is recoloured to the layout's drape colour: a drape is
+// not paintable by the player, but Building.ChangePaint itself does not ask, and a building's
+// draw colour is its paint when it has one, whatever its stuff. Footprints of even size are placed by LairRoom.TrySpawnOver, which
 // finds the centre cell giving the wanted rectangle, so mirrored pieces mirror exactly
 // whichever way the room is turned.
 public class LairRoomWorker_ThroneRoom : LairRoomWorker
@@ -99,6 +101,10 @@ public class LairRoomWorker_ThroneRoom : LairRoomWorker
     // A drape hung on a side wall over two cells from the given forward position on.
     private static void Drape(LairRoom room, int rightward, int forward, Rot4 wallSide)
     {
-        room.TrySpawnOver(ThingDefOf.Drape, rightward, forward, rightward, forward + 1, wallSide);
+        Thing drape = room.TrySpawnOver(ThingDefOf.Drape, rightward, forward, rightward, forward + 1, wallSide);
+        if (drape is Building building && room.Style.DrapePaint != null)
+        {
+            building.ChangePaint(room.Style.DrapePaint);
+        }
     }
 }

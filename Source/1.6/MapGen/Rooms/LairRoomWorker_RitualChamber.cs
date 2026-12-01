@@ -7,21 +7,23 @@ namespace SanguophageLords;
 
 // The ritual chamber: a round room deep in the lair, behind a corridor, where its masters
 // did something they should not have. Only requested when Anomaly is active; a bare room is
-// left otherwise. It is the darkest room of the lair: two blood torches, flanking the way in.
+// left otherwise. Its own light is two blood torches flanking the way in; the contents step
+// adds a pair further in where those leave the far side dark (LairRoom.EnsureLit).
 //
 // Layout in the room's local frame (angles run from the far wall, clockwise seen from above,
 // so +90 is the right-hand wall and 180 the door):
 //   centre          the psychic ritual spot (3x3) on a bioferrite plate, inside a ring of
 //                   burgundy carpet
-//   +-3, +-3        the four shard beacons, on the carpet ring
-//   0, +-60, +-120  the void sculptures, against the wall
+//   0, 4            the one shard beacon, on the carpet ring between the spot and the far wall
+//   0, +-120        the three void sculptures, against the wall, evenly spaced
 //   +-90            two shelves each, with a tome on each
 //   +-150           a blood torch each, either side of the door
 // Everything is mirrored about the centre line.
 //
 // A player who claims the room finds a correct ritual site: the spot's own radius (3.9 cells)
 // holds nothing that is not walkable, since a ritual is refused while it is obstructed, and
-// the counts stay within what one spot links (four beacons, six sculptures; five are used).
+// the counts stay well within what one spot links (four beacons, six sculptures): one beacon
+// and three sculptures, a site someone used rather than a finished one.
 //
 // Spawn-time safety (decompile-verified on 1.6): the spot's comp only caches its radius, ticks
 // to list obstructions and offers ritual gizmos to the player's own; with no owner it does
@@ -33,8 +35,8 @@ namespace SanguophageLords;
 // risk, and nothing happens until it is read.
 public class LairRoomWorker_RitualChamber : LairRoomWorker
 {
-    // Squared distances from the centre: the carpet ring reaches past the beacons' cells
-    // (3,3), which stand just outside the ritual spot's obstruction radius of 3.9.
+    // Squared distances from the centre: the carpet ring reaches past the beacon's cell
+    // (0,4), which stands just outside the ritual spot's obstruction radius of 3.9.
     private const int CarpetRingSquared = 20;
     private const int PlateHalfWidth = 1;
 
@@ -49,13 +51,11 @@ public class LairRoomWorker_RitualChamber : LairRoomWorker
         room.Floor(SL_OptionalRoomDefOf.BioferritePlate, (right, forward) => Math.Abs(right) <= PlateHalfWidth && Math.Abs(forward) <= PlateHalfWidth);
         room.TrySpawn(ThingDefOf.PsychicRitualSpot, 0, 0, Rot4.North);
 
-        room.TrySpawnPair(SL_OptionalRoomDefOf.ShardBeacon, 3, 3, Rot4.North);
-        room.TrySpawnPair(SL_OptionalRoomDefOf.ShardBeacon, 3, -3, Rot4.North);
+        room.TrySpawn(SL_OptionalRoomDefOf.ShardBeacon, 0, 4, Rot4.North);
 
         // Sculptures and shelves are found by angle on the right-hand side and mirrored, so a
         // stepped outline gives the same pieces on both sides.
         SpawnOnWall(room, SL_OptionalRoomDefOf.VoidSculpture, 0, null);
-        SpawnOnWall(room, SL_OptionalRoomDefOf.VoidSculpture, 60, null);
         SpawnOnWall(room, SL_OptionalRoomDefOf.VoidSculpture, 120, null);
         for (int i = 0; i < 2; i++)
         {

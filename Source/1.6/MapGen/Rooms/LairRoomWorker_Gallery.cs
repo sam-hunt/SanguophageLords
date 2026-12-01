@@ -13,10 +13,11 @@ namespace SanguophageLords;
 //                  bays, small and large by turns from the door inward, as many as fit before
 //                  the far wall
 //   gap cells      a blood torch after every small bay
-//   far wall       one grand sculpture (2x2, right -1..0, so it sits off the centre line by
-//                  half a cell: an even footprint cannot straddle an odd room's middle),
-//                  painted in the layout's strongest accent, at the end of the runner with a
-//                  torch either side of it
+//   far wall       one large sculpture on the centre line, of excellent make and painted in
+//                  the layout's strongest accent, at the end of the runner with a torch
+//                  either side of it. A one-cell piece because the hall is an odd number of
+//                  cells wide: the 2x2 grand sculpture cannot stand on its centre line, and
+//                  half a cell off it shows against a three-cell runner.
 // A short hall simply ends the sequence earlier.
 //
 // Value. Market value of a stone building here is (cost units x block value + work x 0.0036)
@@ -25,12 +26,11 @@ namespace SanguophageLords;
 // (1.3 for granite, limestone and slate; 1.1 sandstone; 1.15 marble). At the factor 1.3:
 //   small sculpture    50 blocks, 18000 work     45 + 84.24 = 129.24
 //   large sculpture   100 blocks, 30000 work     90 + 140.4 = 230.40
-//   grand sculpture   400 blocks, 105000 work   360 + 491.4 = 851.40
-// The largest hall (15 deep) holds six bays, three pairs of each size, and the grand piece:
+// The largest hall (15 deep) holds six bays, three pairs of each size, and the far piece:
 //   bays   6 x 129.24 + 6 x 230.40 = 2157.84 at normal quality, 2697.3 at good (x1.25)
-//   grand  851.40 x 1.5 (excellent) = 1277.1
-//   total  3435 to 3974 in granite; sandstone's lighter work gives 3114 to 3602.
-// Bays are normal or good and the grand piece excellent, so quality never moves the total out
+//   far    230.40 x 1.5 (excellent) = 345.6
+//   total  2503 to 3043 in granite; sandstone's lighter work gives 2264 to 2751.
+// Bays are normal or good and the far piece excellent, so quality never moves the total out
 // of that band. Shorter halls hold fewer bays and are worth less.
 public class LairRoomWorker_Gallery : LairRoomWorker
 {
@@ -58,7 +58,7 @@ public class LairRoomWorker_Gallery : LairRoomWorker
             }
         }
 
-        room.TrySpawnOver(SL_LairDefOf.SculptureGrand, -1, deep - 1, 0, deep, Rot4.North, paint: style.Paint(0), quality: QualityCategory.Excellent);
+        room.TrySpawn(SL_LairDefOf.SculptureLarge, 0, deep, Rot4.North, paint: style.Paint(0), quality: QualityCategory.Excellent);
         room.TryTorch(room.At(2, deep));
         room.TryTorch(room.At(-2, deep));
     }

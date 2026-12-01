@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -20,7 +21,7 @@ namespace SanguophageLords;
 //                  rows) on bare floor, a torch in each far corner
 // Stele and sarcophagi are the lair's own stone, unpainted: these are the household's dead,
 // and the scarlet is kept for the founder in the mausoleum. A few hold a desiccated corpse
-// (LairBurial.TryInter); most are empty.
+// (LairBurial.TryInter), one at the least; most are empty.
 //
 // Facing and footprints. A sarcophagus is 1x2 and rotatable; LairRoom.TrySpawnOver is given
 // the pair of cells it should cover and finds the centre itself. The head end is assumed to be
@@ -53,6 +54,7 @@ public class LairRoomWorker_Tomb : LairRoomWorker
         room.Floor(style.Carpet(1), (right, forward) => Math.Abs(right) <= 1 && forward <= aisleEnd);
 
         int bodies = 0;
+        var empty = new List<Thing>();
         int gap = 0;
         for (int forward = -deep + 2; forward <= deep - 2; forward += 2, gap++)
         {
@@ -60,9 +62,17 @@ public class LairRoomWorker_Tomb : LairRoomWorker
             {
                 Rot4 head = side > 0 ? Rot4.East : Rot4.West;
                 Thing sarcophagus = room.TrySpawnOver(ThingDefOf.Sarcophagus, side * wall, forward, side * (wall - 1), forward, head);
-                if (sarcophagus != null && bodies < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(room, sarcophagus))
+                if (sarcophagus == null)
+                {
+                    continue;
+                }
+                if (bodies < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(room, sarcophagus))
                 {
                     bodies++;
+                }
+                else
+                {
+                    empty.Add(sarcophagus);
                 }
             }
             if (gap % 2 == 0 && forward + 1 < deep)
@@ -70,6 +80,10 @@ public class LairRoomWorker_Tomb : LairRoomWorker
                 room.TryTorch(room.At(wall, forward + 1));
                 room.TryTorch(room.At(-wall, forward + 1));
             }
+        }
+        if (bodies == 0 && empty.Count > 0)
+        {
+            LairBurial.TryInter(room, empty.RandomElement());
         }
         room.TryTorch(room.At(wall, deep));
         room.TryTorch(room.At(-wall, deep));

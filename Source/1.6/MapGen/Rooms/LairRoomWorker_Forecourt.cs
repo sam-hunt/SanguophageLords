@@ -15,7 +15,8 @@ namespace SanguophageLords;
 //     the gate's carpet: the lair's dead named at its door, in the lair's bare stone like the
 //     facade behind them. Steles, not sculpture, so the first thing a visitor meets is worth
 //     little (about 150 silver each in stone, where a grand sculpture is 850).
-//   - Blood torches beside the gate and toward the ends of the facade.
+//   - A blood torch on the gate side of each stele, hard against it, and one toward each end
+//     of the facade.
 //   - A row of columns along the open edge facing the river, a colonnade the causeway passes
 //     through. They also carry the cavern roof out from the facade.
 public class LairRoomWorker_Forecourt : LairRoomWorker
@@ -27,8 +28,8 @@ public class LairRoomWorker_Forecourt : LairRoomWorker
         room.TrySpawnOver(ThingDefOf.SteleLarge, 4, back - 1, 5, back, Rot4.South);
         room.TrySpawnOver(ThingDefOf.SteleLarge, -5, back - 1, -4, back, Rot4.South);
 
-        room.TryTorch(room.At(2, back));
-        room.TryTorch(room.At(-2, back));
+        room.TryTorch(room.At(3, back));
+        room.TryTorch(room.At(-3, back));
         int end = room.HalfAcross - 2;
         room.TryTorch(room.At(end, back));
         room.TryTorch(room.At(-end, back));
