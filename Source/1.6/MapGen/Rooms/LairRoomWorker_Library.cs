@@ -6,13 +6,13 @@ using Verse;
 namespace SanguophageLords;
 
 // The library: the centuries-old minds of the lair keep their reading here. A reading table
-// under a round of carpet, ringed by chairs, with a great sculpture on the far wall between
+// under a round of carpet, ringed by chairs, with an ornament (a large sculpture at most) on the far wall between
 // two blood torches, and bookcases and potted roses by turns along every wall that is left.
 // The books are the room's loot: half a dozen across the cases, one of them fine, and that one
 // a schematic of deathrest.
 //
 // Layout in the room's local frame (right R, forward F, centre 0,0):
-//   far wall      large sculpture at R 0, a torch either side of it
+//   far wall      the ornament at R 0, a torch either side of it
 //   near wall     a torch either side of the entrance, which is at R 0
 //   side walls    a torch at F 0 on each
 //   centre        3x3 table (R,F -1..1), chairs at (+-1,-2), (+-1,+2) and (+-2,0), facing it
@@ -56,7 +56,7 @@ public class LairRoomWorker_Library : LairRoomWorker
         room.Floor(style.Carpet(1), (right, forward) => (right * right) + (forward * forward) <= ((rim - 1) * (rim - 1)) + 2);
         room.Floor(style.Carpet(0), (right, forward) => (right * right) + (forward * forward) <= 6);
 
-        room.TrySpawnOver(SL_LairDefOf.SculptureLarge, 0, halfDeep, 0, halfDeep, Rot4.South, room.StoneOrSteel(SL_LairDefOf.SculptureLarge), style.Paint(0));
+        room.TrySpawnOrnament(room.DrawOrnament(SL_LairDefOf.SculptureLarge), 0, halfDeep, Rot4.South, style.Paint(0));
         foreach (int side in new[] { -1, 1 })
         {
             room.TryTorch(room.At(side, halfDeep));

@@ -657,28 +657,49 @@ public sealed class LairRoom
 
     // ----- Ornament -----
 
-    // A pair of small ornaments mirrored about the room's centre line, the kind drawn by lot
-    // so no two lairs dress their rooms alike: small sculptures, potted roses or, with
-    // Ideology, skullspikes. Both of a pair are always the same kind. The paint is for the
-    // sculptures; the other kinds keep their own colours.
-    public void TrySpawnOrnamentPair(int rightward, int forwardward, Rot4 localRot, ColorDef paint = null)
+    // An ornament is one of three kinds, drawn by lot so no two lairs dress their rooms alike:
+    // a sculpture, a potted rose or, with Ideology, a skullspike. Every ornamental sculpture
+    // in the lair goes through the lot, small or large, except the pieces a room is about
+    // (the gate's, the gallery's): a worker names the sculpture it would like and takes what
+    // the lot gives.
+
+    // Draws the kind for one ornament or one matched set of them: the sculpture given, a
+    // plant pot or a skullspike.
+    public ThingDef DrawOrnament(ThingDef sculpture)
     {
         float lot = Rand.Value;
         if (lot < 0.4f)
         {
-            TryPottedRose(At(rightward, forwardward));
-            if (rightward != 0)
-            {
-                TryPottedRose(At(-rightward, forwardward));
-            }
+            return SL_LairDefOf.PlantPot;
         }
-        else if (lot < 0.7f && ModsConfig.IdeologyActive)
+        return lot < 0.7f && ModsConfig.IdeologyActive ? ThingDefOf.Skullspike : sculpture;
+    }
+
+    // Places an ornament of a drawn kind. The paint is for a sculpture; the other kinds keep
+    // their own colours.
+    public Thing TrySpawnOrnament(ThingDef kind, int rightward, int forwardward, Rot4 localRot, ColorDef paint = null)
+    {
+        if (kind == SL_LairDefOf.PlantPot)
         {
-            TrySpawnPair(ThingDefOf.Skullspike, rightward, forwardward, localRot, ThingDefOf.Steel);
+            return TryPottedRose(At(rightward, forwardward));
         }
-        else
+        if (kind == ThingDefOf.Skullspike)
         {
-            TrySpawnPair(SL_LairDefOf.SculptureSmall, rightward, forwardward, localRot, paint: paint);
+            return TrySpawn(kind, rightward, forwardward, localRot, ThingDefOf.Steel);
+        }
+        return TrySpawn(kind, rightward, forwardward, localRot, paint: paint);
+    }
+
+    // A pair of ornaments mirrored about the room's centre line, both of one kind. sculpture
+    // is the piece the pair is when the lot falls on sculpture: null for a small one.
+    public void TrySpawnOrnamentPair(int rightward, int forwardward, Rot4 localRot, ColorDef paint = null, ThingDef sculpture = null)
+    {
+        ThingDef kind = DrawOrnament(sculpture ?? SL_LairDefOf.SculptureSmall);
+        TrySpawnOrnament(kind, rightward, forwardward, localRot, paint);
+        if (rightward != 0)
+        {
+            Rot4 mirrored = localRot.IsHorizontal ? localRot.Opposite : localRot;
+            TrySpawnOrnament(kind, -rightward, forwardward, mirrored, paint);
         }
     }
 

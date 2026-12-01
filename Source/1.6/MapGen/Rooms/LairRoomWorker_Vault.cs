@@ -6,13 +6,13 @@ namespace SanguophageLords;
 
 // The vault: the lair's treasury and the player's main material reward. A small tiled room
 // behind one door, carpeted inside a ring of bare tile, with a painted shelf run down each
-// side wall, a pair of large sculptures (and small shelves in the wider room) on the far
+// side wall, a pair of ornaments (and small shelves in the wider room) on the far
 // wall around a torch, and a central display table carrying the pieces worth a sanguophage's
 // pride: archite capsules and a deathrest capacity serum.
 //
 // Local frame, for a room HalfAcross = a and HalfDeep = d (both 2 or 3):
 //   right +-a, forward -d+1..d   shelves along the side walls, two cells each
-//   forward d                    sculptures at right +-(a-1), small shelves at +-1 when a = 3,
+//   forward d                    ornaments at right +-(a-1), small shelves at +-1 when a = 3,
 //                                a torch at (0, d)
 //   (0, 0..1)                    the display table; the door's lane in front stays clear
 //   forward -d, right +-a        a torch in each corner beside the door
@@ -53,7 +53,7 @@ public class LairRoomWorker_Vault : LairRoomWorker
         var leftSide = new List<Thing>();
         HouseholdLayout.SideShelves(room, wall, -far + 1, far, paint, rightSide, leftSide);
 
-        room.TrySpawnPair(SL_LairDefOf.SculptureLarge, wall - 1, far, Rot4.South, paint: paint);
+        room.TrySpawnOrnamentPair(wall - 1, far, Rot4.South, paint, SL_LairDefOf.SculptureLarge);
         if (wall - 1 > 1)
         {
             Thing smallRight = room.TrySpawnOverPair(ThingDefOf.ShelfSmall, 1, far, 1, far, Rot4.South, out Thing smallLeft, paint: paint);

@@ -12,8 +12,10 @@ namespace SanguophageLords;
 // Everything follows the room's own outline (LairRoom.Inset), so the round and the octagonal
 // room get the same design:
 //   inset 0     bare floor against the wall, blood torches between the ring pieces
-//   inset 1     a ring of pieces about three cells apart, a sculpture on the axis at the far
-//               end and then columns and sculptures by turns, mirrored across the axis
+//   inset 1     a ring of pieces about three cells apart, an ornament on the axis at the far
+//               end and then columns and ornaments by turns, mirrored across the axis; the
+//               ornaments are all of one kind, a large sculpture at most
+//               (LairRoom.DrawOrnament)
 //   inset 2     burgundy carpet, the edge of the dais
 //   inset 3-4   scarlet carpet
 //   inset 5+    red carpet under the great sarcophagus
@@ -71,6 +73,7 @@ public class LairRoomWorker_Mausoleum : LairRoomWorker
         // Angle from the far end of the axis (0) round to the door end (pi).
         ring.Sort((a, b) => Math.Atan2(a.x, a.z).CompareTo(Math.Atan2(b.x, b.z)));
 
+        ThingDef ornament = room.DrawOrnament(SL_LairDefOf.SculptureLarge);
         IntVec2 previous = IntVec2.Invalid;
         int index = 0;
         foreach (IntVec2 slot in ring)
@@ -81,13 +84,16 @@ public class LairRoomWorker_Mausoleum : LairRoomWorker
                 continue;
             }
             bool column = index % 2 == 1;
-            ThingDef def = column ? ThingDefOf.Column : SL_LairDefOf.SculptureLarge;
-            ColorDef paint = column ? room.Style.WallPaint : room.Style.Paint(0);
-            Thing placed = room.TrySpawn(def, slot.x, slot.z, Rot4.North, paint: paint);
+            Thing placed = Piece(slot.x);
             if (slot.x != 0)
             {
-                Thing twin = room.TrySpawn(def, -slot.x, slot.z, Rot4.North, paint: paint);
-                placed = placed ?? twin;
+                placed = placed ?? Piece(-slot.x);
+            }
+            Thing Piece(int right)
+            {
+                return column
+                    ? room.TrySpawn(ThingDefOf.Column, right, slot.z, Rot4.North, paint: room.Style.WallPaint)
+                    : room.TrySpawnOrnament(ornament, right, slot.z, Rot4.North, room.Style.Paint(0));
             }
             if (placed == null)
             {

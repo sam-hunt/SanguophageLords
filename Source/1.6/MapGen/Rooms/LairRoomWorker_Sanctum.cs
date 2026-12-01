@@ -18,8 +18,9 @@ namespace SanguophageLords;
 //     and these four bring every cell back within reach of a holder.
 //   - A two-cell ring of scarlet carpet circles the whole group, six cells out from the
 //     centre whatever the chamber's size, an octagon parallel to the walls.
-//   - Each side that has a doorway gets a pair of large sculptures flanking it; a side with
-//     none gets a single one where the door would be. Blood torches line the walls.
+//   - Each side that has a doorway gets a pair of ornaments flanking it; a side with none
+//     gets a single one where the door would be. Each side draws its own kind, a large
+//     sculpture at most (LairRoom.DrawOrnament). Blood torches line the walls.
 //
 // Power: the buildings here draw 2200 W between them (800 W per accelerator, 100 W for each
 // pump and the casket); the utilities step connects them to the lair's power net.
@@ -70,15 +71,16 @@ public class LairRoomWorker_Sanctum : LairRoomWorker
 
     private static void FlankFace(LairRoom room, int right, int forward, int stepRight, int stepForward)
     {
-        ThingDef sculpture = SL_LairDefOf.SculptureLarge;
+        ThingDef kind = room.DrawOrnament(SL_LairDefOf.SculptureLarge);
+        ColorDef paint = room.Style.Paint(0);
         if (room.IsDoorway(room.At(right, forward)))
         {
-            room.TrySpawn(sculpture, right + (2 * stepRight), forward + (2 * stepForward), Rot4.South, paint: room.Style.Paint(0));
-            room.TrySpawn(sculpture, right - (2 * stepRight), forward - (2 * stepForward), Rot4.South, paint: room.Style.Paint(0));
+            room.TrySpawnOrnament(kind, right + (2 * stepRight), forward + (2 * stepForward), Rot4.South, paint);
+            room.TrySpawnOrnament(kind, right - (2 * stepRight), forward - (2 * stepForward), Rot4.South, paint);
         }
         else
         {
-            room.TrySpawn(sculpture, right, forward, Rot4.South, paint: room.Style.Paint(0));
+            room.TrySpawnOrnament(kind, right, forward, Rot4.South, paint);
         }
     }
 }
