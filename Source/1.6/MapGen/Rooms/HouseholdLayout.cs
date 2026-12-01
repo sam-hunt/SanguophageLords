@@ -4,10 +4,10 @@ using Verse;
 
 namespace SanguophageLords;
 
-// Shelf and table helpers the household rooms (larder, storeroom, vault, dining hall) share: a
-// run of shelves along each side wall and stocking shelves with items. They stay out of
-// LairRoom because only these rooms keep shelves in runs and loaded by cell; placing the
-// pieces themselves goes through LairRoom.TrySpawnOver and TrySpawnOverPair.
+// Helpers the household rooms (vault, dining hall, guardroom, thrall quarters) share: a run of
+// shelves along each side wall, the servants' beds, and whether a cell holds a table. They
+// stay out of LairRoom because only these rooms want them; placing the pieces themselves goes
+// through LairRoom.TrySpawnOver and TrySpawnOverPair.
 internal static class HouseholdLayout
 {
     // Shelves along both side walls, standing at the given column and facing into the room,
@@ -31,20 +31,6 @@ internal static class HouseholdLayout
                 leftSide.Add(left);
             }
             forward = last + 1;
-        }
-    }
-
-    // One stack of an item on each cell of a shelf. A null shelf (one that did not fit)
-    // stocks nothing.
-    public static void StockShelf(LairRoom room, Thing shelf, ThingDef def, int count)
-    {
-        if (shelf == null)
-        {
-            return;
-        }
-        foreach (IntVec3 c in shelf.OccupiedRect())
-        {
-            room.TrySpawnItem(def, c, count, onShelf: true);
         }
     }
 

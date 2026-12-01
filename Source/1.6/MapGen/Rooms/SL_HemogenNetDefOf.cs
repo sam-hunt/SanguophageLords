@@ -14,13 +14,13 @@ public static class SL_HemogenNetDefOf
     [MayRequire(LairHemogenNet.PackageId)]
     public static ThingDef VRE_Draincasket;
 
-    // LairRoomWorker_DraincasketRoom: the network's source vat. LairHemogenNet: the larder's
-    // receiving vat.
+    // LairRoomWorker_DraincasketRoom: the network's source vat. LairHemogenNet: the source
+    // its pipes are routed from.
     [MayRequire(LairHemogenNet.PackageId)]
     public static ThingDef VRE_HemogenVat;
 
-    // LairRoomWorker_DraincasketRoom: the tap beside the vat. LairHemogenNet: the tap by each
-    // deathrest casket.
+    // LairRoomWorker_DraincasketRoom: the tap beside the vat. LairHemogenNet: a member the
+    // pipes are routed to.
     [MayRequire(LairHemogenNet.PackageId)]
     public static ThingDef VRE_HemogenTap;
 

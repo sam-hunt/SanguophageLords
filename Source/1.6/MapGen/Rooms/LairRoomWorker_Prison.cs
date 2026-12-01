@@ -15,9 +15,13 @@ namespace SanguophageLords;
 //                 F -1 and at F HalfDeep-1, so each side holds two cells
 //   cell          R 3..HalfAcross (three or four wide), F -HalfDeep..-2 and 0..HalfDeep-2
 //                 (three or four deep); a door in the wall line at the cell's middle row,
-//                 a sleeping spot against the outer wall, head toward the far partition
+//                 a sleeping spot against the outer wall, head toward the far partition,
+//                 and a full stack of pemmican in the outer corner at its foot: the lair
+//                 feeds its prey, and a captive left alone has something to live on
 //   far end       the bloodletting couch at R 0, F HalfDeep-1..HalfDeep, head to the far wall,
-//                 with a small shelf of hemogen packs each side of it
+//                 with a small shelf each side of it for what keeps the prey alive, pemmican
+//                 on one and herbal medicine on the other (what is drawn here goes straight
+//                 to the masters, so no hemogen is kept)
 //   light         one blood torch, beside the entrance: the prison is meant to be dark
 // The cell depth is HalfDeep-1, so every depth the def allows leaves exactly one row (the
 // alcoves either side of the couch) past the last partition.
@@ -42,7 +46,9 @@ namespace SanguophageLords;
 public class LairRoomWorker_Prison : LairRoomWorker
 {
     private const float PrisonerChance = 0.75f;
-    private const int PacksPerShelf = 5;
+    private const int CellPemmican = 75;
+    private const int ShelfPemmican = 40;
+    private const int ShelfMedicine = 6;
 
     public override void Fill(LairRoom room)
     {
@@ -63,9 +69,13 @@ public class LairRoomWorker_Prison : LairRoomWorker
         foreach (int side in new[] { -1, 1 })
         {
             Thing shelf = room.TrySpawnOver(ThingDefOf.ShelfSmall, side, halfDeep, side, halfDeep, Rot4.South, room.StoneOrSteel(ThingDefOf.ShelfSmall), paint);
-            if (shelf != null)
+            if (shelf != null && side < 0)
             {
-                room.TrySpawnItem(ThingDefOf.HemogenPack, shelf.Position, PacksPerShelf, onShelf: true);
+                room.TrySpawnItem(ThingDefOf.Pemmican, shelf.Position, ShelfPemmican, onShelf: true);
+            }
+            else if (shelf != null)
+            {
+                room.TrySpawnItem(ThingDefOf.MedicineHerbal, shelf.Position, ShelfMedicine, onShelf: true);
             }
         }
         room.TryTorch(room.At(1, -halfDeep));
@@ -150,6 +160,7 @@ public class LairRoomWorker_Prison : LairRoomWorker
             beds.Add(bed);
             spots.Add(room.At(side * 3, doorRow));
         }
+        room.TrySpawnItem(ThingDefOf.Pemmican, room.At(side * halfAcross, firstRow), CellPemmican);
     }
 
     // A wall of the plan, or one already built into the room by an earlier cell.
