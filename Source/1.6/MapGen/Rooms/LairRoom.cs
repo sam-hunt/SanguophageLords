@@ -319,7 +319,10 @@ public sealed class LairRoom
     }
 
     // Spawns a piece with its footprint touching one of the room's walls, at the free spot
-    // nearest the given cell, unrotated. Null when no wall of the room has space for it.
+    // nearest the given cell, unrotated. A spot where one whole side of the footprint lies
+    // along the wall is taken before any where it only touches: on the stepped diagonal of an
+    // octagon or the curve of a round room a 2x2 piece would otherwise stand corner to the
+    // wall and jut into the floor. Null when no wall of the room has space for it.
     public Thing TrySpawnAgainstWall(ThingDef def, IntVec3 near)
     {
         if (def == null)
@@ -331,15 +334,43 @@ public sealed class LairRoom
         {
             wallSide.Add(side.Key);
         }
-        foreach (IntVec3 anchor in WallFlushAnchors(wallSide, def.size, near))
+        List<IntVec3> anchors = WallFlushAnchors(wallSide, def.size, near);
+        for (int pass = 0; pass < 2; pass++)
         {
-            Thing thing = TrySpawn(def, anchor, Rot4.North);
-            if (thing != null)
+            foreach (IntVec3 anchor in anchors)
             {
-                return thing;
+                if (HasFlushSide(GenAdj.OccupiedRect(anchor, Rot4.North, def.size), IsWall) != (pass == 0))
+                {
+                    continue;
+                }
+                Thing thing = TrySpawn(def, anchor, Rot4.North);
+                if (thing != null)
+                {
+                    return thing;
+                }
             }
         }
         return null;
+    }
+
+    // Whether every cell just beyond one of a footprint's four sides is wall.
+    internal static bool HasFlushSide(CellRect footprint, Func<IntVec3, bool> isWall)
+    {
+        bool north = true;
+        bool south = true;
+        bool east = true;
+        bool west = true;
+        for (int x = footprint.minX; x <= footprint.maxX; x++)
+        {
+            north &= isWall(new IntVec3(x, 0, footprint.maxZ + 1));
+            south &= isWall(new IntVec3(x, 0, footprint.minZ - 1));
+        }
+        for (int z = footprint.minZ; z <= footprint.maxZ; z++)
+        {
+            east &= isWall(new IntVec3(footprint.maxX + 1, 0, z));
+            west &= isWall(new IntVec3(footprint.minX - 1, 0, z));
+        }
+        return north || south || east || west;
     }
 
     // The material for a piece of furniture the lair wants in stone or metal: the lair's

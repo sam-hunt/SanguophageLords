@@ -142,4 +142,21 @@ public class LairRoomFootprintTests
 
         Assert.Equal(forward, backward);
     }
+
+    [Fact]
+    public void AFootprintIsFlushOnlyWhenAWholeSideLiesAlongTheWall()
+    {
+        // A straight wall along z = 20 that steps down to z = 19 from x = 12 on, as on the
+        // diagonal of an octagon.
+        bool IsWall(IntVec3 c) => (c.x < 12 && c.z == 20) || (c.x >= 12 && c.z == 19) || (c.x == 12 && c.z == 20);
+
+        // Both cells above the footprint are wall.
+        Assert.True(LairRoom.HasFlushSide(CellRect.FromLimits(new IntVec3(9, 0, 18), new IntVec3(10, 0, 19)), IsWall));
+        // Under the step only one cell of the top side touches the wall.
+        Assert.False(LairRoom.HasFlushSide(CellRect.FromLimits(new IntVec3(11, 0, 17), new IntVec3(12, 0, 18)), IsWall));
+        // A single cell is flush wherever it touches.
+        Assert.True(LairRoom.HasFlushSide(CellRect.SingleCell(new IntVec3(11, 0, 19)), IsWall));
+        // Out on the open floor nothing is.
+        Assert.False(LairRoom.HasFlushSide(CellRect.FromLimits(new IntVec3(5, 0, 10), new IntVec3(6, 0, 11)), IsWall));
+    }
 }
