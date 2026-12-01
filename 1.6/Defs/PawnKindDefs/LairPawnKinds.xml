@@ -21,6 +21,19 @@
     Sanguophage otherwise), so a mod adding xenotypes to factions cannot turn a thrall into a
     sanguophage.
 
+    Food: no kind carries random food (no invNutrition on the thrall; the sanguophages keep
+    vanilla's hemogen pack). Every defender is handed packaged survival meals in code instead
+    (LairPawns.GenerateDefender), since the lair has no larder.
+
+    Gear quality: both sanguophage kinds have itemQuality Excellent, the mechanism Royalty
+    gives its nobles (RoyalBase). PawnGenerator rolls each piece from it, one step down one
+    time in ten and one step up one time in ten, with apparel capped at excellent
+    (QualityUtility.GenerateQualityGeneratingPawn).
+
+    Colour: a specificApparelRequirements entry with only a colorGenerator handles every
+    piece of apparel, armour and helmets included, and each piece draws its own colour
+    (PawnApparelGenerator.PostProcessApparel), so the tints below survive whatever is worn.
+
     label is player-facing: it shows where the game names a pawn's kind.
   -->
 
@@ -45,7 +58,6 @@
     </techHediffsTags>
     <maxGenerationAge>55</maxGenerationAge>
     <backstoryCryptosleepCommonality>0.1</backstoryCryptosleepCommonality>
-    <invNutrition>1</invNutrition>
     <itemQuality>Normal</itemQuality>
     <weaponMoney>600~1000</weaponMoney>
     <weaponTags>
@@ -106,6 +118,7 @@
     <techHediffsTags>
       <li>Advanced</li>
     </techHediffsTags>
+    <itemQuality>Excellent</itemQuality>
     <weaponMoney>600~800</weaponMoney>
     <weaponTags>
       <li>Gun</li>
@@ -152,9 +165,11 @@
 
   <!--
     Master: the sanguophage the lair belongs to. The sanguophage kind with older ages, a
-    trained hand (Shooting and Melee clamped into the ranges below, PawnGenerator), good-quality
-    gear, advanced weapons, and a better chance of implants and a cape. Always in the lair's
-    deep red.
+    trained hand (Shooting and Melee clamped into the ranges below, PawnGenerator), advanced
+    weapons, and a better chance of implants and a cape. Always in the lair's deep red.
+    Headgear: both the armour and the helmets of SpacerMilitary and PrestigeCombatGear are in
+    its pool, but apparelAllowHeadgearChance is rolled once per pawn and a failed roll bars
+    every helmet and hood, so half the masters go bare-headed whatever armour they wear.
     Always implanted, on the budget and tags of Royalty's stellic guards (StellicGuardBase,
     PawnKinds_Empire.xml: 1000~4000) but with at most three implants to their four, which
     with deathless regeneration was more than a fair fight: bionics from Core's Advanced tag, and with
@@ -216,7 +231,7 @@
     <techHediffsDisallowTags>
       <li>PainCauser</li>
     </techHediffsDisallowTags>
-    <itemQuality>Good</itemQuality>
+    <itemQuality>Excellent</itemQuality>
     <weaponMoney>1200~2600</weaponMoney>
     <weaponTags>
       <li>IndustrialGunAdvanced</li>
@@ -224,7 +239,7 @@
       <li>UltratechMelee</li>
     </weaponTags>
     <apparelMoney>2500~4500</apparelMoney>
-    <apparelAllowHeadgearChance>0.3</apparelAllowHeadgearChance>
+    <apparelAllowHeadgearChance>0.5</apparelAllowHeadgearChance>
     <apparelTags>
       <li>IndustrialBasic</li>
       <li>IndustrialAdvanced</li>

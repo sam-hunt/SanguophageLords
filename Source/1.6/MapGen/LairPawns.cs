@@ -69,6 +69,10 @@ public static class LairPawns
     private const float DeathrestProgressMax = 0.9f;
     private const int StandCellSearchRadius = 3;
 
+    // Packaged survival meals every defender carries. The lair keeps no food store, so this
+    // is what its people eat once woken, and what a raider finds on them.
+    private static readonly IntRange MealsCarried = new IntRange(2, 3);
+
     // Raised for every lair defender after generation and before spawning: the pawn, its tier,
     // and the lair map being generated. Handlers may change the pawn's gear, hediffs and the
     // like; they must not spawn or destroy it. A throwing handler is logged and skipped.
@@ -246,6 +250,9 @@ public static class LairPawns
         XenotypeDef xenotype = tier == LairPawnTier.Thrall ? XenotypeDefOf.Baseliner : XenotypeDefOf.Sanguophage;
         var request = new PawnGenerationRequest(KindFor(tier), room.Site.Faction, PawnGenerationContext.NonPlayer, room.Map.Tile, forceGenerateNewPawn: true, mustBeCapableOfViolence: true, forcedXenotype: xenotype);
         Pawn pawn = PawnGenerator.GeneratePawn(request);
+        Thing meals = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
+        meals.stackCount = MealsCarried.RandomInRange;
+        pawn.inventory.innerContainer.TryAdd(meals);
         RaisePawnGenerated(pawn, tier, room.Map);
         return pawn;
     }
