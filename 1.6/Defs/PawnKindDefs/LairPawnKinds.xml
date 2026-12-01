@@ -66,7 +66,12 @@
     <humanPregnancyChance>0</humanPregnancyChance>
   </PawnKindDef>
 
-  <!-- Sanguophage: vanilla Sanguophage with its SanguophageBase fields folded in. -->
+  <!--
+    Sanguophage: vanilla Sanguophage with its SanguophageBase fields folded in, except that
+    each always carries one implant where vanilla's has a 15% chance of one: the money always
+    covers a bionic (1030 for a limb, eye, spine or heart) and techHediffsMaxAmount is left
+    at its default of one.
+  -->
   <PawnKindDef>
     <defName>SL_LairSanguophage</defName>
     <label>sanguophage</label>
@@ -96,8 +101,8 @@
     <invFoodDef>HemogenPack</invFoodDef>
     <combatEnhancingDrugsChance>0.1</combatEnhancingDrugsChance>
     <combatEnhancingDrugsCount>1~2</combatEnhancingDrugsCount>
-    <techHediffsChance>0.15</techHediffsChance>
-    <techHediffsMoney>0~1800</techHediffsMoney>
+    <techHediffsChance>1</techHediffsChance>
+    <techHediffsMoney>1100~1800</techHediffsMoney>
     <techHediffsTags>
       <li>Advanced</li>
     </techHediffsTags>
@@ -151,7 +156,8 @@
     gear, advanced weapons, and a better chance of implants and a cape. Always in the lair's
     deep red.
     Always implanted, on the budget and tags of Royalty's stellic guards (StellicGuardBase,
-    PawnKinds_Empire.xml: 1000~4000, at most four): bionics from Core's Advanced tag, and with
+    PawnKinds_Empire.xml: 1000~4000) but with at most three implants to their four, which
+    with deathless regeneration was more than a fair fight: bionics from Core's Advanced tag, and with
     Royalty the Empire's own implants (ImplantEmpireCommon, ImplantEmpireRoyal), which match
     nothing without it. No PainCauser implants (the mindscrew).
     Its gear money reaches spacer kit. SpacerMilitary is Core's marine and recon armour;
@@ -201,7 +207,7 @@
     <combatEnhancingDrugsCount>1~2</combatEnhancingDrugsCount>
     <techHediffsChance>1</techHediffsChance>
     <techHediffsMoney>1000~4000</techHediffsMoney>
-    <techHediffsMaxAmount>4</techHediffsMaxAmount>
+    <techHediffsMaxAmount>3</techHediffsMaxAmount>
     <techHediffsTags>
       <li>Advanced</li>
       <li>ImplantEmpireCommon</li>
