@@ -48,6 +48,9 @@ public sealed class RoomRequest
     public int MaxChildren = 2;
     // May receive a second door into a neighbour it happens to share a wall with.
     public bool AllowLoops = true;
+    // Never gets a door in the wall opposite its entrance, neither a child's nor a loop's:
+    // for a room whose focal piece stands against that wall.
+    public bool ClearFarWall;
     // Chance of standing off its host at the end of a corridor rather than wall to wall.
     public float CorridorChance;
     public IntRange CorridorLength = new IntRange(3, 6);

@@ -41,11 +41,16 @@ public class LairRoomDef : Def
     public PlanOpening entry = PlanOpening.Door;
     public int maxChildren = 2;
     public bool allowLoops = true;
+    public bool clearFarWall;
     public float corridorChance;
     public IntRange corridorLength = new IntRange(3, 6);
     public float depthBias;
     public int minDepth;
     public LairFloor floor = LairFloor.Tile;
+
+    // The room is meant to be dark: the contents step adds no torches to it beyond the
+    // worker's own (LairRoom.EnsureLit).
+    public bool keepDark;
 
     // Loot crates rooms of this kind may hold, each rolled on its own chance per room and
     // placed by LairRoom.TrySpawnCrates after the worker has furnished the room.
@@ -81,6 +86,7 @@ public class LairRoomDef : Def
             Entry = entry,
             MaxChildren = maxChildren,
             AllowLoops = allowLoops,
+            ClearFarWall = clearFarWall,
             CorridorChance = corridorChance,
             CorridorLength = corridorLength,
             DepthBias = depthBias,

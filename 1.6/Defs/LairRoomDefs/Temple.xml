@@ -12,7 +12,9 @@
     octagon 13 to 15 across by 15 to 17 deep whose stepped corners suit the lair. Even the
     widest (15) is held up by the worker's column rows, and the dais at the far end needs the
     depth. A temple is a destination, not a thoroughfare: at most one room hangs off it, and
-    half the time it sits behind a corridor.
+    half the time it sits behind a corridor. clearFarWall keeps every door out of the wall
+    the altar stands against, since a doorway's two clear cells there would take the altar's
+    place.
   -->
 
   <SanguophageLords.LairRoomDef>
@@ -20,6 +22,7 @@
     <workerClass>SanguophageLords.LairRoomWorker_Temple</workerClass>
     <corridorChance>0.5</corridorChance>
     <maxChildren>1</maxChildren>
+    <clearFarWall>true</clearFarWall>
     <shapes>
       <li>
         <kind>Rect</kind>

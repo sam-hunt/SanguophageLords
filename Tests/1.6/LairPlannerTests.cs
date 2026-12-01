@@ -84,6 +84,34 @@ public class LairPlannerTests
         }
     }
 
+    /// <summary>A room that asks for a clear far wall gets no door there, from a child or a loop.</summary>
+    [Theory]
+    [MemberData(nameof(AllSeeds))]
+    public void ClearFarWall_KeepsDoorsOutOfTheWallOppositeTheEntrance(int seed)
+    {
+        LairPlanParams parms = SampleParams();
+        foreach (RoomRequest request in parms.Program)
+        {
+            request.ClearFarWall = true;
+        }
+        parms.LoopChance = 1f;
+        LairPlan plan = PlanFor(seed, parms);
+        Assert.NotNull(plan);
+        foreach (PlanConnection connection in plan.Connections)
+        {
+            // Travel from From into To along Dir leaves From by its Dir side and enters To by
+            // the side facing back.
+            if (connection.From >= 0 && plan.Rooms[connection.From].Role == PlanRole.Room)
+            {
+                Assert.NotEqual(plan.Rooms[connection.From].EntrySide.Opposite, connection.Dir);
+            }
+            if (connection.To >= 0 && plan.Rooms[connection.To].Role == PlanRole.Room)
+            {
+                Assert.NotEqual(plan.Rooms[connection.To].EntrySide, connection.Dir);
+            }
+        }
+    }
+
     public static IEnumerable<object[]> AllSeeds => Enumerable.Range(1, Seeds).Select(s => new object[] { s });
 
     [Theory]

@@ -305,6 +305,10 @@ public sealed class LairPlanner
         {
             return 0f;
         }
+        if (host.Request.ClearFarWall && dir == host.EntrySide.Opposite)
+        {
+            return 0f;
+        }
         // The spine's own ends: the sanctum's south face is the processional's door, the
         // processional's ends are the vestibule and the sanctum.
         if (host.Role == PlanRole.Sanctum && dir == Rot4.South)
@@ -767,6 +771,12 @@ public sealed class LairPlanner
                     continue;
                 }
                 if (a < 0 || b < 0 || a == b || !CanLoop(plan.Rooms[a]) || !CanLoop(plan.Rooms[b]))
+                {
+                    continue;
+                }
+                // The wall is a's side toward dir and b's side away from it.
+                if ((plan.Rooms[a].Request.ClearFarWall && plan.Rooms[a].EntrySide == dir.Opposite)
+                    || (plan.Rooms[b].Request.ClearFarWall && plan.Rooms[b].EntrySide == dir))
                 {
                     continue;
                 }
