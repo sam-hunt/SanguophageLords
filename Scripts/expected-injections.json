@@ -1,6 +1,6 @@
 {
   "meta": {
-    "gameBuild": "1.7.5014 rev1195",
+    "gameBuild": "1.7.5021 rev1365",
     "activeDlcs": [
       "Core",
       "Biotech",
@@ -40,6 +40,12 @@
       },
       "SL_LairSanguophages.pawnsPlural": {
         "english": "sanguophages",
+        "required": true
+      }
+    },
+    "JobDef": {
+      "SL_OpenLairCrate.reportString": {
+        "english": "opening TargetA.",
         "required": true
       }
     },
@@ -90,6 +96,46 @@
       },
       "SL_AncientStairwellExit.label": {
         "english": "ancient stairwell exit",
+        "required": true
+      },
+      "SL_DeathrestSchematic.description": {
+        "english": "A book which describes deathrest and the machines built to serve it. Reading it can help unlock deathrest technology.",
+        "required": true
+      },
+      "SL_DeathrestSchematic.label": {
+        "english": "deathrest schematic",
+        "required": true
+      },
+      "SL_LairCrate.description": {
+        "english": "A chest carved from stone in the style of a sanguophage lair. There may be valuables inside.",
+        "required": true
+      },
+      "SL_LairCrate.label": {
+        "english": "sanguophage crate",
+        "required": true
+      },
+      "SL_LairCrateLarge.description": {
+        "english": "A chest carved from stone in the style of a sanguophage lair. There may be valuables inside.",
+        "required": true
+      },
+      "SL_LairCrateLarge.label": {
+        "english": "large sanguophage crate",
+        "required": true
+      },
+      "SL_LairTechCrate.description": {
+        "english": "A sealed crate with a lock that reads the blood of whoever touches it. Only a person with the hemogenic gene can open it. If the crate is destroyed, everything inside will be destroyed with it.",
+        "required": true
+      },
+      "SL_LairTechCrate.label": {
+        "english": "hemogenic crate",
+        "required": true
+      },
+      "SL_LairTechCrateLarge.description": {
+        "english": "A sealed crate with a lock that reads the blood of whoever touches it. Only a person with the hemogenic gene can open it. If the crate is destroyed, everything inside will be destroyed with it.",
+        "required": true
+      },
+      "SL_LairTechCrateLarge.label": {
+        "english": "large hemogenic crate",
         "required": true
       }
     },
