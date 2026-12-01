@@ -457,6 +457,16 @@ namespace SLHarness
                 }
             }
             L($"connectivity: start={start} walkable={walk} reachableFromStart={seen.Count}");
+            // Who lies in the sarcophagi and graves, and what the bookcases hold.
+            L("caskets: " + string.Join(", ", map.listerThings.AllThings.OfType<Building_Casket>().GroupBy(c => c.def.defName).Select(g => $"{g.Key} x{g.Count()} ({g.Count(c => c.HasAnyContents)} occupied)")));
+            foreach (Building_Casket casket in map.listerThings.AllThings.OfType<Building_Casket>())
+            {
+                if (casket.ContainedThing is Corpse corpse)
+                    L($"burial: {casket.def.defName} at {casket.Position} paint={casket.PaintColorDef?.defName ?? "none"} holds {corpse.InnerPawn.kindDef.defName} {corpse.InnerPawn.genes?.Xenotype?.defName} chronoAge={corpse.InnerPawn.ageTracker.AgeChronologicalYears} rot={corpse.GetRotStage()}");
+            }
+            var bookcases = map.listerThings.AllThings.OfType<Building_Bookcase>().ToList();
+            if (bookcases.Count > 0)
+                L($"library: {bookcases.Count} bookcases holding " + string.Join(" | ", bookcases.SelectMany(b => b.GetDirectlyHeldThings()).Select(t => t.def.defName + " '" + t.LabelNoParenthesis + "'")));
         }
 
         // ---- minimal PNG writer ----------------------------------------------------------------------
