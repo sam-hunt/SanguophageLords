@@ -85,6 +85,9 @@ namespace SLHarness
                     break;
                 case 1:
                     // Static products first: they need no rendering.
+                    if (frames == 1 && PB("probe", true)) Step("probe-setup", ProbeSetup);
+                    if (frames < 40) break;
+                    if (PB("probe", true) && probeDone == false) Step("probe", ProbeMeasure);
                     if (lairMap != null)
                     {
                         Step("ascii", () => WriteAscii(lairMap));
@@ -106,6 +109,7 @@ namespace SLHarness
                     break;
                 case 3:
                     if (frames == 1) Step("camera", SetupCamera);
+                    if (frames == 70) Step("light", () => LightReport(lairMap));
                     if (frames == 90) Step("shot", Shot);
                     if (frames > 240)
                     {
@@ -175,6 +179,11 @@ namespace SLHarness
                         extra = (IEnumerable<GenStepWithParams>)m?.Invoke(portal, null);
                     }
                 });
+            // Light-report capture step: runs after every lair step and copies the room plan out
+            // before MapGenerator clears its working data (LairSite is generation-time only).
+            var capDef = new GenStepDef { defName = "SLH_Capture", order = 5000f, genStep = new GenStep_HarnessCapture() };
+            capDef.genStep.def = capDef;
+            extra = (extra ?? Enumerable.Empty<GenStepWithParams>()).Concat(new[] { new GenStepWithParams(capDef, default(GenStepParams)) }).ToList();
             L($"generating {defName} size={w}x{h} seed={seed} portal={(portal != null ? portal.def.defName + " stuff=" + portal.Stuff?.defName : "none")}");
 
             var parent = (PocketMapParent)WorldObjectMaker.MakeWorldObject(WorldObjectDefOf.PocketMap);
@@ -300,6 +309,217 @@ namespace SLHarness
             L($"(b) camera now rootSize={Find.CameraDriver.RootSize:F1} pos={Find.CameraDriver.MapPosition}");
             ScreenCapture.CaptureScreenshot(shotPath);
             L("(b) ScreenCapture requested -> " + shotPath);
+        }
+
+
+        // ---- light report ---------------------------------------------------------------------------
+
+        sealed class CapRoom
+        {
+            public int Id; public string Def, Role, Shape, Walls; public IntVec3 Center, Door; public bool HasDoor;
+            public List<IntVec3> Cells = new List<IntVec3>(); public CellRect Bounds; public string Entry;
+        }
+        static readonly List<CapRoom> capRooms = new List<CapRoom>();
+
+        static object Mem(object o, string n)
+        {
+            if (o == null) return null;
+            Type t = o.GetType();
+            const BindingFlags f = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            PropertyInfo p = t.GetProperty(n, f);
+            if (p != null) return p.GetValue(o, null);
+            FieldInfo fi = t.GetField(n, f);
+            return fi?.GetValue(o);
+        }
+
+        public class GenStep_HarnessCapture : GenStep
+        {
+            public override int SeedPart => 918273;
+            public override void Generate(Map map, GenStepParams parms)
+            {
+                try
+                {
+                    Type st = GenTypes.GetTypeInAnyAssembly("SanguophageLords.LairSite");
+                    object site = st?.GetProperty("Current", BindingFlags.Public | BindingFlags.Static)?.GetValue(null, null);
+                    if (site == null) { L("capture: no LairSite"); return; }
+                    object plan = Mem(site, "Plan");
+                    var conns = ((System.Collections.IEnumerable)Mem(plan, "Connections")).Cast<object>().ToList();
+                    foreach (object pr in (System.Collections.IEnumerable)Mem(plan, "Rooms"))
+                    {
+                        var r = new CapRoom();
+                        r.Id = (int)Mem(pr, "Id");
+                        object src = Mem(Mem(pr, "Request"), "Source");
+                        r.Def = (src as Def)?.defName ?? (src?.ToString() ?? "?");
+                        r.Role = Mem(pr, "Role")?.ToString(); r.Shape = Mem(pr, "Shape")?.ToString(); r.Walls = Mem(pr, "Walls")?.ToString();
+                        r.Center = (IntVec3)Mem(pr, "Center"); r.Bounds = (CellRect)Mem(pr, "Bounds");
+                        r.Entry = Mem(pr, "EntrySide")?.ToString();
+                        foreach (object c in (System.Collections.IEnumerable)Mem(pr, "Cells")) r.Cells.Add((IntVec3)c);
+                        foreach (object cn in conns)
+                            if ((int)Mem(cn, "To") == r.Id)
+                            {
+                                var cells = ((System.Collections.IEnumerable)Mem(cn, "Cells")).Cast<IntVec3>().ToList();
+                                if (cells.Count > 0) { r.Door = cells[cells.Count / 2]; r.HasDoor = true; break; }
+                            }
+                        capRooms.Add(r);
+                    }
+                    L($"capture: {capRooms.Count} plan rooms");
+                }
+                catch (Exception e) { L("capture EXCEPTION " + e); }
+            }
+        }
+
+        const float Lit = 0.3f;
+
+        static float Glow(Map map, IntVec3 c) => map.glowGrid.GroundGlowAt(c, false, true);
+
+        static bool Blocked(Map map, IntVec3 c)
+        {
+            Building e = c.GetEdifice(map);
+            return e != null && e.def.passability == Traversability.Impassable && !e.def.IsDoor;
+        }
+
+        static void LightReport(Map map)
+        {
+            var sb = new StringBuilder();
+            void Out(string s) { sb.AppendLine(s); L("light: " + s); }
+            if (capRooms.Count == 0) { Out("no captured rooms (lair not planned?)"); }
+            var roomIdx = new int[map.Size.x * map.Size.z];
+            for (int i = 0; i < roomIdx.Length; i++) roomIdx[i] = -1;
+            for (int i = 0; i < capRooms.Count; i++)
+                foreach (IntVec3 c in capRooms[i].Cells) roomIdx[map.cellIndices.CellToIndex(c)] = i;
+            var torches = map.listerThings.AllThings.Where(t => t.def == ThingDefOf.SanguphageMeetingTorch).ToList();
+            var columns = map.listerThings.AllThings.Where(t => t.def == ThingDefOf.Column).ToList();
+            Out($"map glow check: threshold={Lit} torches={torches.Count} columns={columns.Count} (ignoreSky, roof thick; drawLightingOverlay switches do not touch the glow grid)");
+            Out("ROOM id def role shape walls bounds center cells floor dark torches columns | darkCentroid door along(+=toward door) across");
+            int totalDark = 0, totalFloor = 0;
+            foreach (CapRoom r in capRooms)
+            {
+                int floor = 0, dark = 0;
+                var darkCells = new List<IntVec3>();
+                foreach (IntVec3 c in r.Cells)
+                {
+                    if (Blocked(map, c)) continue;
+                    floor++;
+                    if (Glow(map, c) < Lit) { dark++; darkCells.Add(c); }
+                }
+                var rt = torches.Where(t => roomIdx[map.cellIndices.CellToIndex(t.Position)] == capRooms.IndexOf(r)).ToList();
+                var rc = columns.Where(t => roomIdx[map.cellIndices.CellToIndex(t.Position)] == capRooms.IndexOf(r)).ToList();
+                string where = "";
+                if (dark > 0)
+                {
+                    float mx = (float)darkCells.Average(c => c.x), mz = (float)darkCells.Average(c => c.z);
+                    where = $"darkCentroid=({mx:F1},{mz:F1})";
+                    if (r.HasDoor)
+                    {
+                        float dx = r.Door.x - r.Center.x, dz = r.Door.z - r.Center.z;
+                        float len = Mathf.Max(0.001f, Mathf.Sqrt(dx * dx + dz * dz));
+                        float ux = dx / len, uz = dz / len;
+                        float px = mx - r.Center.x, pz = mz - r.Center.z;
+                        float along = px * ux + pz * uz, across = px * -uz + pz * ux;
+                        where += $" door=({r.Door.x},{r.Door.z}) along={along:F1} across={across:F1}";
+                    }
+                }
+                Out($"ROOM {r.Id} {r.Def} {r.Role} {r.Shape} {r.Walls} bounds={r.Bounds} center=({r.Center.x},{r.Center.z}) cells={r.Cells.Count} floor={floor} dark={dark} torches={rt.Count} columns={rc.Count} | {where}");
+                Out("   torches: " + string.Join(" ", rt.Select(t => $"({t.Position.x},{t.Position.z})")));
+                Out("   columns: " + string.Join(" ", rc.Select(t => $"({t.Position.x},{t.Position.z})")));
+                totalDark += dark; totalFloor += floor;
+            }
+            Out($"TOTAL room floor={totalFloor} dark={totalDark}");
+
+            // ASCII: # blocked, D door, T torch, C column, b other solid furniture, . lit room floor,
+            // x dark room floor, , lit floor outside rooms, : dark floor outside rooms.
+            var asc = new StringBuilder();
+            asc.AppendLine($"# light map {map.Size.x}x{map.Size.z}; lit threshold {Lit}. # wall/rock D door T torch C column b furniture . lit room floor x DARK room floor , lit other floor : dark other floor");
+            var tpos = new HashSet<IntVec3>(torches.Select(t => t.Position));
+            var cpos = new HashSet<IntVec3>(columns.Select(t => t.Position));
+            for (int z = map.Size.z - 1; z >= 0; z--)
+            {
+                for (int x = 0; x < map.Size.x; x++)
+                {
+                    var c = new IntVec3(x, 0, z);
+                    char ch;
+                    Building e = c.GetEdifice(map);
+                    if (tpos.Contains(c)) ch = 'T';
+                    else if (cpos.Contains(c)) ch = 'C';
+                    else if (e != null && e.def.IsDoor) ch = 'D';
+                    else if (e != null && e.def.passability == Traversability.Impassable) ch = '#';
+                    else if (c.GetThingList(map).Any(t => t.def.category == ThingCategory.Building && t.def.passability != Traversability.Standable)) ch = 'b';
+                    else
+                    {
+                        bool inRoom = roomIdx[map.cellIndices.CellToIndex(c)] >= 0;
+                        bool lit = Glow(map, c) >= Lit;
+                        ch = inRoom ? (lit ? '.' : 'x') : (lit ? ',' : ':');
+                    }
+                    asc.Append(ch);
+                }
+                asc.Append(" z=").Append(z).AppendLine();
+            }
+            File.WriteAllText(Path.Combine(outDir, "sl-lair.light.txt"), sb.ToString() + "\n" + asc);
+            L("light: report written to sl-lair.light.txt");
+        }
+
+        // ---- single-torch probe on the colony map ----------------------------------------------------
+
+        static bool probeDone;
+        static Thing probeTorch;
+        static IntVec3 probeAt;
+        static Map probeMap;
+        const int ProbeR = 16;
+
+        static void ProbeSetup()
+        {
+            probeMap = Find.CurrentMap;
+            probeAt = probeMap.Center + new IntVec3(0, 0, 40);
+            if (!probeAt.InBounds(probeMap)) probeAt = probeMap.Center + new IntVec3(40, 0, 0);
+            foreach (IntVec3 c in CellRect.CenteredOn(probeAt, ProbeR).ClipInsideMap(probeMap))
+            {
+                foreach (Thing t in c.GetThingList(probeMap).ToList()) if (!(t is Pawn) && t.def.destroyable) t.Destroy();
+            }
+            probeTorch = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.SanguphageMeetingTorch), probeAt, probeMap);
+            // a column 3 cells west of the torch, to see whether it shadows the row behind it
+            ThingDef stuff = DefDatabase<ThingDef>.GetNamedSilentFail("BlocksGranite");
+            GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Column, stuff), probeAt + new IntVec3(-3, 0, 0), probeMap);
+            L($"probe: torch at {probeAt} on colony map");
+        }
+
+        static void ProbeMeasure()
+        {
+            probeDone = true;
+            Map m = probeMap;
+            var sb = new StringBuilder();
+            sb.AppendLine($"# probe: lone torch at ({probeAt.x},{probeAt.z}); value = glow*100 per cell (ignoreSky), centre row is the torch row; column C at dx=-3");
+            for (int dz = ProbeR / 2 * 2 - 0; dz >= -ProbeR; dz--)
+            {
+                var row = new StringBuilder();
+                for (int dx = -ProbeR; dx <= ProbeR; dx++)
+                {
+                    IntVec3 c = probeAt + new IntVec3(dx, 0, dz);
+                    if (!c.InBounds(m)) { row.Append("  . "); continue; }
+                    if (dx == 0 && dz == 0) { row.Append("  T "); continue; }
+                    if (dx == -3 && dz == 0) { row.Append("  C "); continue; }
+                    row.Append(Mathf.RoundToInt(Glow(m, c) * 100f).ToString().PadLeft(3)).Append(' ');
+                }
+                sb.AppendLine(row.ToString());
+            }
+            // radial summary: for each distance the max glow among cells at exactly that Chebyshev/Euclid distance, unshadowed (east half-plane, clear of column)
+            sb.AppendLine("# east row (dz=0): " + string.Join(" ", Enumerable.Range(1, ProbeR).Select(d => $"{d}:{Glow(m, probeAt + new IntVec3(d, 0, 0)):F2}")));
+            sb.AppendLine("# west row behind column (dz=0): " + string.Join(" ", Enumerable.Range(1, ProbeR).Select(d => $"{d}:{Glow(m, probeAt + new IntVec3(-d, 0, 0)):F2}")));
+            sb.AppendLine("# north col (dx=0): " + string.Join(" ", Enumerable.Range(1, ProbeR).Select(d => $"{d}:{Glow(m, probeAt + new IntVec3(0, 0, d)):F2}")));
+            // largest Euclidean distance at which a cell in the unobstructed east half (dx>=1) still reads >= Lit
+            double best = 0, bestRound = 0;
+            for (int dx = 1; dx <= ProbeR; dx++)
+                for (int dz = -ProbeR; dz <= ProbeR; dz++)
+                {
+                    double d = Math.Sqrt(dx * dx + dz * dz);
+                    if (Glow(m, probeAt + new IntVec3(dx, 0, dz)) >= Lit) best = Math.Max(best, d);
+                }
+            sb.AppendLine($"# max Euclid distance with glow >= {Lit} (east half-plane): {best:F2}");
+            ThingDef td = ThingDefOf.SanguphageMeetingTorch;
+            var gl = td.GetCompProperties<CompProperties_Glower>();
+            sb.AppendLine($"# torch def glowRadius={gl?.glowRadius} overlightRadius={gl?.overlightRadius} glowColor={gl?.glowColor}");
+            File.WriteAllText(Path.Combine(outDir, "probe-light.txt"), sb.ToString());
+            L($"probe: written; maxDistLit={best:F2} glowRadius={gl?.glowRadius}");
+            probeTorch.Destroy();
         }
 
         // ---- (d) ASCII dump -----------------------------------------------------------------

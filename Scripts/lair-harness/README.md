@@ -22,6 +22,8 @@ with `SL_HARNESS_WORK`):
 | `sl-lair.schematic.png` | One coloured block per cell by terrain and thing category. Works even if rendering does not. |
 | `sl-lair.ascii.txt` | The same as text. |
 | `harness.log` | The harness's own lines: map stats, whether the exit linked, cells reachable from the exit. |
+| `sl-lair.light.txt` | Light coverage. One `ROOM` line per lair room (def, shape, bounds, floor cells, cells below the game's lit threshold of 0.3, torches, columns, where the dark patch lies relative to the door) with its torch and column cells, then an ASCII map: `.` lit floor, `x` dark floor, `T` torch, `C` column, `D` door. The `ROOM` lines are also in `harness.log` as `light:`. Measured from the real glow grid, sky ignored. |
+| `probe-light.txt` | One blood torch alone on the colony map with a column beside it: the glow per cell around it. Measured: lit (0.3 or more) out to 8 cells, and a column does not shade it. `probe=0` skips it. |
 | `Player-full.log` | The game's whole log. Grep it for `[Sanguophage Lords]`, `ERROR` and `Exception`. |
 
 In dev mode the mod itself logs, per generated lair, any room that needed its doorways
