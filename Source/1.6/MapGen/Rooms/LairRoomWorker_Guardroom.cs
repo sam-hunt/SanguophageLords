@@ -7,7 +7,9 @@ namespace SanguophageLords;
 // off the processional near the gate, each entered through its own door in the middle of the
 // near wall. Two weapon racks flank a torch on the far wall, a small table with stools stands
 // in front of them on the centre line, and plain stone beds line the side walls, heads to
-// the far wall. The two guards stand just inside the door, one to each side of it.
+// the far wall. The two guards stand just inside the door, one to each side of it. The racks
+// are mostly bare (the guards carry what was on them): each holds one spare weapon half the
+// time, so a lair's pair of guardrooms gives about two.
 //
 // Local frame, for a room HalfAcross = a (3 or 4) and HalfDeep = d (2 or 3):
 //   forward d          rack (right 1..2) | torch (0) | rack (-2..-1); torches in the corners
@@ -24,10 +26,9 @@ public class LairRoomWorker_Guardroom : LairRoomWorker
         int far = room.HalfDeep;
         ColorDef paint = room.Style.Paint(1);
 
-        // Weapon racks: each cell holds one weapon.
         Thing rack = room.TrySpawnOverPair(ThingDefOf.Shelf, 1, far, 2, far, Rot4.South, out Thing mirroredRack, paint: paint);
-        Stock(room, rack, SL_LairDefOf.MeleeWeapon_Spear, SL_LairDefOf.MeleeWeapon_Mace);
-        Stock(room, mirroredRack, SL_LairDefOf.MeleeWeapon_LongSword, SL_LairDefOf.MeleeWeapon_Spear);
+        Stock(room, rack, Rand.Bool ? SL_LairDefOf.MeleeWeapon_Spear : SL_LairDefOf.MeleeWeapon_Mace);
+        Stock(room, mirroredRack, Rand.Bool ? SL_LairDefOf.MeleeWeapon_LongSword : SL_LairDefOf.MeleeWeapon_Spear);
         room.TryTorch(room.At(0, far));
         room.TryTorch(room.At(wall, far));
         room.TryTorch(room.At(-wall, far));
@@ -50,17 +51,14 @@ public class LairRoomWorker_Guardroom : LairRoomWorker
         room.TrySpawnGuard(LairPawnTier.Thrall, room.At(-2, -far + 1));
     }
 
-    private static void Stock(LairRoom room, Thing rack, ThingDef first, ThingDef second)
+    private const float SpareWeaponChance = 0.5f;
+
+    // One spare weapon on the rack, by lot.
+    private static void Stock(LairRoom room, Thing rack, ThingDef weapon)
     {
-        if (rack == null)
+        if (rack != null && Rand.Chance(SpareWeaponChance))
         {
-            return;
-        }
-        bool firstCell = true;
-        foreach (IntVec3 c in rack.OccupiedRect())
-        {
-            room.TrySpawnItem(firstCell ? first : second, c, 1, onShelf: true);
-            firstCell = false;
+            room.TrySpawnItem(weapon, rack.OccupiedRect().CenterCell, 1, onShelf: true);
         }
     }
 }
