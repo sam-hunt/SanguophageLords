@@ -3,27 +3,49 @@
 
   <!--
     What the lair's loot crates hold (1.6/Defs/ThingDefs/LairCrates.xml names one of these
-    in each crate's CompProperties_LootSpawn). Core and Biotech items only.
+    in each crate's CompProperties_LootSpawn). These four tables are the whole list: to see
+    what a crate can hold, read them here, or run the harness with SL_CRATES=1, which opens
+    every crate of a generated lair and logs what it held.
 
     ThingSetMaker_RandomOption draws one option by weight; ThingSetMaker_Sum adds up its
-    options, each on its own chance. Market values used below: silver 1, gold 10, jade 5,
-    plasteel 9, hemogen pack 5, medicine 18, glitterworld medicine 50, advanced component 200,
-    archite capsule 700, deathrest capacity serum 1000. A genepack is worth what its genes
-    are: 250 to 450 for most, 1000 for a rare one, taken as 350 here.
+    options, each on its own chance; ThingSetMaker_StackCount picks one def from its filter,
+    uniformly. Market values used below: silver 1, gold 10, jade 5, plasteel 9, hemogen pack
+    5, skull 5, elephant tusk 80, thrumbo horn 800, medicine 18, glitterworld medicine 50,
+    advanced component 200, psychic shock lance 550 and insanity lance 650, archite capsule
+    700, skill neurotrainer 750, deathrest capacity serum 1000, bionic part about 950 (1030
+    for most, less for ear and stomach), orbital targeter 1200, archotech limb or eye 2800.
+    A genepack is worth what its genes are: 250 to 450 for most, 1000 for a rare one, taken
+    as 350 here.
 
-    Genepacks are only in the hemogenic crates. A genepack outside a gene bank deteriorates,
-    which a sealed machine crate can be imagined to prevent and a stone chest cannot, so the
-    stone crates hold what keeps: coin, gold, jade, hemogen and medicine. Their rare lots (a
-    fuller purse of silver, a second lot of gold) are priced at a genepack's 350.
+    The stone crates hold what keeps in a stone chest: coin, gold, jade, hemogen, medicine,
+    and the lair's trophies (skulls, tusks, now and then a thrumbo horn). Genepacks are only
+    in the hemogenic crates. A genepack outside a gene bank deteriorates, which a sealed
+    machine crate can be imagined to prevent and a stone chest cannot. The stone crates' rare
+    lot (a fuller purse of silver) is priced at a genepack's 350.
 
-    Average worth of one crate, which is what the room defs' chances are balanced against:
-      SL_LairCrateContents            one draw                          about 160
-      SL_LairCrateLargeContents       a hoard, and 6 in 10 a second lot about 600
-      SL_LairTechCrateContents        one draw                          about 380
-      SL_LairTechCrateLargeContents   materiel and a prize              about 1550
-    With every room def's chance counted, a lair holds four or five crates and about 1850
-    silver of crate loot on average, 2200 with every optional room. That is the lair's
-    treasure while the vault stays switched off (1.6/Defs/LairLayoutDefs/SL_Lair.xml).
+    The hemogenic crates hold a sanguophage's own things: materiel, genepacks, and by lot a
+    prize (a psychic lance, a neurotrainer, a bionic, an orbital targeter). The large one
+    always holds a prize and draws from a better list, with an archotech part in it.
+    Optional content is gated on its option's line and simply leaves the draw without it:
+    a techprint with Royalty (ThingSetMaker_Techprints only offers a project the player
+    still needs a print for, and the option is skipped when there is none) and a unique
+    weapon with Odyssey (any at all in the small crate, ThingSetMaker_UniqueWeapon; a charge
+    rifle, charge lance or beam repeater in the large one). Their values are not counted in
+    the averages below.
+
+    Average worth of one crate, Core and Biotech only, which is what the room defs' chances
+    are balanced against:
+      SL_LairCrateContents            one draw                          about 170
+      SL_LairCrateLargeContents       a hoard, and 6 in 10 a second lot about 630
+      SL_LairTechCrateContents        one draw                          about 480
+      SL_LairTechCrateLargeContents   materiel and a prize              about 1770
+    The master's sanctum always holds a large crate of each kind and a hemogenic crate, and
+    each lesser deathrest chamber a hemogenic crate (1.6/Defs/LairRoomDefs/Spine.xml,
+    DeathrestChamber.xml): about 3850 that is certain, and 1125 more on average from their
+    extra rolls. The other rooms' chances add about 840 (1250 with every optional room), so a
+    lair holds about 5800 silver of crate loot on average, most of it behind its master and
+    its sanguophages. That is the
+    lair's treasure while the vault stays switched off (1.6/Defs/LairLayoutDefs/SL_Lair.xml).
   -->
 
   <ThingSetMakerDef>
@@ -105,6 +127,45 @@
                 </thingDefs>
               </filter>
               <countRange>300~400</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li>
+          <weight>1</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <thingDefs>
+                    <li>Skull</li>
+                </thingDefs>
+              </filter>
+              <countRange>4~8</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li>
+          <weight>1</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <thingDefs>
+                    <li>ElephantTusk</li>
+                </thingDefs>
+              </filter>
+              <countRange>1~2</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li>
+          <weight>0.5</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <thingDefs>
+                    <li>ThrumboHorn</li>
+                </thingDefs>
+              </filter>
+              <countRange>1</countRange>
             </fixedParams>
           </thingSetMaker>
         </li>
@@ -204,6 +265,32 @@
                   </fixedParams>
                 </thingSetMaker>
               </li>
+              <li>
+                <weight>1</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <thingDefs>
+                          <li>ThrumboHorn</li>
+                      </thingDefs>
+                    </filter>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li>
+                <weight>1</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <thingDefs>
+                          <li>Skull</li>
+                      </thingDefs>
+                    </filter>
+                    <countRange>10~16</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
             </options>
           </thingSetMaker>
         </li>
@@ -292,6 +379,79 @@
               <countRange>1</countRange>
             </fixedParams>
           </thingSetMaker>
+        </li>
+        <li>
+          <weight>2</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <thingDefs>
+                    <li>Apparel_PsychicShockLance</li>
+                    <li>Apparel_PsychicInsanityLance</li>
+                </thingDefs>
+              </filter>
+              <countRange>1</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li>
+          <weight>1</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <categories>
+                    <li>NeurotrainersSkill</li>
+                </categories>
+              </filter>
+              <countRange>1</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li>
+          <weight>1</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <thingDefs>
+                    <li>BionicEye</li>
+                    <li>BionicArm</li>
+                    <li>BionicLeg</li>
+                    <li>BionicSpine</li>
+                    <li>BionicHeart</li>
+                    <li>BionicStomach</li>
+                    <li>BionicEar</li>
+                </thingDefs>
+              </filter>
+              <countRange>1</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li>
+          <weight>0.5</weight>
+          <thingSetMaker Class="ThingSetMaker_StackCount">
+            <fixedParams>
+              <filter>
+                <thingDefs>
+                    <li>OrbitalTargeterBombardment</li>
+                    <li>OrbitalTargeterPowerBeam</li>
+                </thingDefs>
+              </filter>
+              <countRange>1</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li MayRequire="Ludeon.RimWorld.Royalty">
+          <weight>0.5</weight>
+          <thingSetMaker Class="ThingSetMaker_Techprints">
+            <weightAccordingToPlayerNeeds>false</weightAccordingToPlayerNeeds>
+            <fixedParams>
+              <countRange>1</countRange>
+            </fixedParams>
+          </thingSetMaker>
+        </li>
+        <li MayRequire="Ludeon.RimWorld.Odyssey">
+          <weight>0.5</weight>
+          <thingSetMaker Class="ThingSetMaker_UniqueWeapon" />
         </li>
       </options>
     </root>
@@ -382,6 +542,91 @@
                     <filter>
                       <thingDefs>
                         <li>DeathrestCapacitySerum</li>
+                      </thingDefs>
+                    </filter>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li>
+                <weight>2</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <thingDefs>
+                          <li>OrbitalTargeterBombardment</li>
+                          <li>OrbitalTargeterPowerBeam</li>
+                      </thingDefs>
+                    </filter>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li>
+                <weight>2</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <categories>
+                          <li>NeurotrainersSkill</li>
+                      </categories>
+                    </filter>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li>
+                <weight>1</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <thingDefs>
+                          <li>BionicEye</li>
+                          <li>BionicArm</li>
+                          <li>BionicLeg</li>
+                          <li>BionicSpine</li>
+                          <li>BionicHeart</li>
+                          <li>BionicStomach</li>
+                          <li>BionicEar</li>
+                      </thingDefs>
+                    </filter>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li>
+                <weight>1</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <thingDefs>
+                          <li>ArchotechEye</li>
+                          <li>ArchotechArm</li>
+                          <li>ArchotechLeg</li>
+                      </thingDefs>
+                    </filter>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li MayRequire="Ludeon.RimWorld.Royalty">
+                <weight>1</weight>
+                <thingSetMaker Class="ThingSetMaker_Techprints">
+                  <weightAccordingToPlayerNeeds>false</weightAccordingToPlayerNeeds>
+                  <fixedParams>
+                    <countRange>1</countRange>
+                  </fixedParams>
+                </thingSetMaker>
+              </li>
+              <li MayRequire="Ludeon.RimWorld.Odyssey">
+                <weight>2</weight>
+                <thingSetMaker Class="ThingSetMaker_StackCount">
+                  <fixedParams>
+                    <filter>
+                      <thingDefs>
+                          <li>Gun_ChargeRifle_Unique</li>
+                          <li>Gun_ChargeLance_Unique</li>
+                          <li>Gun_BeamRepeater_Unique</li>
                       </thingDefs>
                     </filter>
                     <countRange>1</countRange>

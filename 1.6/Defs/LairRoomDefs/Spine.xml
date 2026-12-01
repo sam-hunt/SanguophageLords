@@ -78,11 +78,27 @@
         <deep>21~25</deep>
       </li>
     </shapes>
-    <!-- The master's hoard, and the lair's best crate. -->
+    <!--
+      The master's hoard, the one certain prize of the lair: a large crate of each kind and a
+      hemogenic crate always, and half the time a second large hemogenic one. With Hemophage
+      Warcasket the master fights in a warcasket, a harder fight that earns one more.
+    -->
     <crates>
       <li>
         <crate>SL_LairTechCrateLarge</crate>
+      </li>
+      <li>
+        <crate>SL_LairCrateLarge</crate>
+      </li>
+      <li>
+        <crate>SL_LairTechCrate</crate>
+      </li>
+      <li>
+        <crate>SL_LairTechCrateLarge</crate>
         <chance>0.5</chance>
+      </li>
+      <li MayRequire="shunter.hemophagewarcasket">
+        <crate>SL_LairTechCrateLarge</crate>
       </li>
     </crates>
   </SanguophageLords.LairRoomDef>
