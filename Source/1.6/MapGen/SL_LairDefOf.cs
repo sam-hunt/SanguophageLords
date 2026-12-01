@@ -93,6 +93,12 @@ public static class SL_LairDefOf
     // LairRoomWorker_Guardroom: the third rack weapon.
     public static ThingDef MeleeWeapon_Spear;
 
+    // ----- Burial -----
+
+    // LairBurial.TryInter: the storage filter a sarcophagus needs opened before it takes the
+    // corpse of anyone who is not a colonist.
+    public static SpecialThingFilterDef AllowCorpsesStranger;
+
     // ----- Terrain -----
 
     // LairRoomWorker_Crypt: graves are only dug where the floor accepts a spade.

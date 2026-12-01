@@ -17,8 +17,9 @@ namespace SanguophageLords;
 //                  standing in every other gap against the wall
 //   far wall       a grand stele filling the end of the aisle (right -1..1, the last three
 //                  rows), a torch in each far corner
-// Sarcophagi are red-painted stone. A few hold a desiccated corpse (LairBurial.TryInter); most
-// are empty.
+// Sarcophagi are the lair's own stone, unpainted: these are the household's dead, and the
+// scarlet is kept for the founder in the mausoleum. A few hold a desiccated corpse
+// (LairBurial.TryInter); most are empty.
 //
 // Facing and footprints. A sarcophagus is 1x2 and rotatable; LairRoom.TrySpawnOver is given
 // the pair of cells it should cover and finds the centre itself. The head end is assumed to be
@@ -48,7 +49,7 @@ public class LairRoomWorker_Tomb : LairRoomWorker
             for (int side = -1; side <= 1; side += 2)
             {
                 Rot4 head = side > 0 ? Rot4.East : Rot4.West;
-                Thing sarcophagus = room.TrySpawnOver(ThingDefOf.Sarcophagus, side * wall, forward, side * (wall - 1), forward, head, paint: style.Paint(0));
+                Thing sarcophagus = room.TrySpawnOver(ThingDefOf.Sarcophagus, side * wall, forward, side * (wall - 1), forward, head);
                 if (sarcophagus != null && bodies < MaxBodies && Rand.Chance(BodyChance) && LairBurial.TryInter(sarcophagus))
                 {
                     bodies++;

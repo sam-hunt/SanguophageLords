@@ -15,8 +15,9 @@ namespace SanguophageLords;
 //   graves    up to three plain graves side by side against a wall, dug only where the floor
 //             accepts a spade (Diggable), else the arrangement falls back to niches
 //   ossuary   one sarcophagus and a crowd of urns heaped in a corner
-// Light is one blood torch, sometimes two. Sarcophagi and graves sometimes hold a desiccated
-// corpse (LairBurial.TryInter). Skulls and bones: neither Core nor Biotech has a
+// Light is one blood torch, sometimes two. Sarcophagi are the lair's stone, unpainted, like
+// everything else in a room cut from the rock. Sarcophagi and graves sometimes hold a
+// desiccated corpse (LairBurial.TryInter). Skulls and bones: neither Core nor Biotech has a
 // decoration item for them (the skull item and skullspike are Ideology), so there are none.
 public class LairRoomWorker_Crypt : LairRoomWorker
 {
@@ -68,7 +69,7 @@ public class LairRoomWorker_Crypt : LairRoomWorker
             {
                 continue;
             }
-            Thing sarcophagus = Berth(room, ThingDefOf.Sarcophagus, spot, room.Style.Paint(2));
+            Thing sarcophagus = Berth(room, ThingDefOf.Sarcophagus, spot);
             if (sarcophagus == null)
             {
                 continue;
@@ -95,7 +96,7 @@ public class LairRoomWorker_Crypt : LairRoomWorker
             {
                 continue;
             }
-            Thing grave = Berth(room, ThingDefOf.Grave, spot, null);
+            Thing grave = Berth(room, ThingDefOf.Grave, spot);
             if (grave != null)
             {
                 placed++;
@@ -107,9 +108,9 @@ public class LairRoomWorker_Crypt : LairRoomWorker
 
     // A 1x2 piece lying with its head on the wall-side cell and its foot one cell back from
     // it, the head toward the wall.
-    private static Thing Berth(LairRoom room, ThingDef def, KeyValuePair<IntVec3, Rot4> spot, ColorDef paint)
+    private static Thing Berth(LairRoom room, ThingDef def, KeyValuePair<IntVec3, Rot4> spot)
     {
-        return room.TrySpawnOver(def, CellRect.FromLimits(spot.Key, spot.Key - spot.Value.FacingCell), spot.Value, paint: paint);
+        return room.TrySpawnOver(def, CellRect.FromLimits(spot.Key, spot.Key - spot.Value.FacingCell), spot.Value);
     }
 
     private static bool Diggable(LairRoom room, IntVec3 c)
