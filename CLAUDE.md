@@ -164,13 +164,14 @@ in `l10n/smoke/` (born from the BetterTradersGuild v1.1.0 CWTL incident).
 `Source/1.6/Core/SL_Startup.cs` (`[StaticConstructorOnStartup]`) runs after defs load and applies
 settings that override def fields. **Settings access:** `SanguophageLordsMod.Settings`.
 
-**Harmony-free by policy:** the mod ships no Harmony wiring at all — no package reference, no
-About.xml dependency, no `PatchAll`. The planned feature set is achievable through defs and
-vanilla extension points. If a patch ever becomes genuinely unavoidable, the same change that
-adds the first patch class must re-add Lib.Harmony (`ExcludeAssets=runtime`) to the csproj and
-`brrainz.harmony` to About.xml (modDependencies + loadAfter), and observe the hazard below. The
-patch-pattern rules later in this file (Prefix discipline, private patch targets, `*Patches`
-namespaces) apply from that moment.
+**Harmony: none yet, allowed where it is the idiomatic tool.** The mod ships no Harmony
+wiring today (no package reference, no About.xml dependency, no `PatchAll`), and defs and
+vanilla extension points stay the first choice. A patch is acceptable where it is the idiomatic
+way to get a behaviour, and a change should not be dropped or deferred only to avoid one. The
+same change that adds the first patch class must re-add Lib.Harmony (`ExcludeAssets=runtime`)
+to the csproj and `brrainz.harmony` to About.xml (modDependencies + loadAfter), and observe the
+hazard below. The patch-pattern rules later in this file (Prefix discipline, private patch
+targets, `*Patches` namespaces) apply from that moment.
 
 **Patch-timing hazard (other mods' methods):** `PatchAll()` run from a `Mod` subclass
 constructor executes BEFORE any defs are loaded. Applying a detour JIT-compiles the target and
