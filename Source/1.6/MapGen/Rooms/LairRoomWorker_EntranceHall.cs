@@ -14,7 +14,7 @@ namespace SanguophageLords;
 //     the hall is 15 to 17 across and the exit itself holds nothing up.
 //   - A pair of small ornaments either side of the arch.
 //   - Blood torches along the walls, the first light the player sees.
-// The floor is left bare: the lair's carpet starts outside the arch, on the causeway
+// The floor is left bare: the lair's carpet starts across the river, at its gate
 // (LairApproach).
 public class LairRoomWorker_EntranceHall : LairRoomWorker
 {

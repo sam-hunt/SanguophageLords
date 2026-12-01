@@ -25,8 +25,7 @@ public static class SL_LairDefOf
     // stele in a room too short for it. LairRoomWorker_Gallery: the large bays.
     public static ThingDef SculptureLarge;
 
-    // LairRoomWorker_Forecourt: the pair flanking the gate. LairRoomWorker_Gallery: the
-    // centrepiece at the far end.
+    // LairRoomWorker_Gallery: the centrepiece at the far end.
     public static ThingDef SculptureGrand;
 
     // ----- Plants -----

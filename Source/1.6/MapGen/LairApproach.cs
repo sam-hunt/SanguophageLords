@@ -3,60 +3,78 @@ using Verse;
 
 namespace SanguophageLords;
 
-// The causeway's dressing. The paving that runs from the stairwell hall's arch over the river
-// to the gate belongs to no room, so no room worker furnishes it; the contents step calls this
-// once after the rooms instead. Does nothing for a plan without the underground approach.
+// The approach's dressing. The paving that runs from the stairwell hall's arch over the river
+// to the gate belongs to no room, and neither does the gate arch itself, so no room worker
+// furnishes them; the contents step calls this once after the rooms instead.
 //
-// - A runner of the lair's strongest carpet, one cell wide, down the middle of the causeway,
-//   across the forecourt and through the gate arch, where it meets the vestibule's wider
-//   carpet. It starts outside the stairwell hall: the hall itself stays bare stone, so the
-//   red begins where the lair's own ground does.
+// - A mat of the lair's strongest carpet under the gate arch and two cells out from it, the
+//   width of the gate: it ends level with the front of the steles flanking the gate and meets
+//   the vestibule's carpet behind. The forecourt beyond it, the causeway and the stairwell
+//   hall stay bare stone, so the red begins at the lair's own door.
 // - A blood torch either side of the causeway on each bank, where the paving leaves the
-//   shore, so the crossing is marked from both ends.
+//   shore, so the crossing is marked from both ends. Only a plan with the underground
+//   approach has a causeway.
 //
-// The walk runs from the stairwell along the plan's facing, which is the causeway's own line
-// (the planner lays both on the axis), so it holds for a plan turned any way.
+// The causeway walk runs from the stairwell along the plan's facing, which is the causeway's
+// own line (the planner lays both on the axis), so it holds for a plan turned any way.
 public static class LairApproach
 {
+    // How far the gate's carpet reaches out into the forecourt: the depth of the 2x2 steles
+    // LairRoomWorker_Forecourt stands against the facade.
+    private const int MatDepth = 2;
+
     public static void Dress(LairSite site)
     {
         LairPlan plan = site.Plan;
+        CarpetGate(site);
         if (!plan.StairwellCell.IsValid)
         {
             return;
         }
-        Map map = site.Map;
         IntVec3 ahead = plan.Facing.FacingCell;
         IntVec3 beside = plan.Facing.Rotated(RotationDirection.Clockwise).FacingCell * 2;
-        TerrainDef runner = site.Style.Carpet(0);
-        bool onCauseway = false;
         for (IntVec3 c = plan.StairwellCell; plan.InBounds(c); c += ahead)
         {
-            PlanCell cell = plan[c];
-            if (cell == PlanCell.Bridge)
+            if (plan[c] == PlanCell.Bridge)
             {
-                onCauseway = true;
                 TryBankTorch(site, c, ahead, beside);
                 TryBankTorch(site, c, ahead, -beside);
             }
-            else if (!onCauseway)
+        }
+    }
+
+    // The gate is the one opening that leads in from outside the complex (From -1).
+    private static void CarpetGate(LairSite site)
+    {
+        LairPlan plan = site.Plan;
+        TerrainDef carpet = site.Style.Carpet(0);
+        if (carpet == null)
+        {
+            return;
+        }
+        foreach (PlanConnection connection in plan.Connections)
+        {
+            if (connection.From != -1 || connection.Opening != PlanOpening.Arch)
             {
                 continue;
             }
-            else if (cell == PlanCell.Floor)
+            IntVec3 outward = connection.Dir.Opposite.FacingCell;
+            foreach (IntVec3 arch in connection.Cells)
             {
-                if (plan.Rooms[plan.RoomIdAt(c)].Role != PlanRole.Forecourt)
+                for (int i = 0; i <= MatDepth; i++)
                 {
-                    break;
+                    IntVec3 c = arch + (outward * i);
+                    if (!plan.InBounds(c))
+                    {
+                        break;
+                    }
+                    bool forecourt = plan[c] == PlanCell.Floor && plan.RoomIdAt(c) >= 0 && plan.Rooms[plan.RoomIdAt(c)].Role == PlanRole.Forecourt;
+                    if (plan[c] != PlanCell.Arch && !forecourt)
+                    {
+                        break;
+                    }
+                    site.Map.terrainGrid.SetTerrain(c, carpet);
                 }
-            }
-            else if (cell != PlanCell.Arch)
-            {
-                break;
-            }
-            if (runner != null)
-            {
-                map.terrainGrid.SetTerrain(c, runner);
             }
         }
     }
