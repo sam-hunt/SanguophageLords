@@ -24,4 +24,9 @@
   <SL_HiddenConduits>Hide conduits in lairs</SL_HiddenConduits>
   <SL_HiddenConduitsDesc>Lay the lair's power conduits out of sight under the floor. When off, they run in the open along the halls and are hidden only under carpet. Applies to lairs generated from now on.</SL_HiddenConduitsDesc>
 
+  <!-- Lair crates: why a pawn cannot open a gene-locked crate. Shown after vanilla's
+       "Cannot open {crate}: " in the right-click menu, capitalized there. {0} is the gene's
+       label ("hemogenic"). -->
+  <SL_RequiresGene>requires the {0} gene</SL_RequiresGene>
+
 </LanguageData>

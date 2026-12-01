@@ -263,7 +263,7 @@ dedicated `MapGeneratorDef` subtree (custom `GenStepDef`s, layout defs) builds t
 
 **Shipped so far:** the portal pair (`SL_AncientStairwell`/`SL_AncientStairwellExit`, stony-
 stuffable — `1.6/Defs/ThingDefs/AncientStairwell.xml` + `Source/1.6/MapPortals/`); the
-lair pocket map itself (`SL_Lair`, see "Lair map generation" below); and
+lair pocket map itself (`SL_Lair`, see "Lair map generation" below) with its loot crates; and
 the **Odyssey landmark entrance**: the `SL_SanguophageLair` tile mutator (compat root
 `1.6/Mods/Odyssey/`, offered on Odyssey landmarks by `Patches/Landmarks_Odyssey.xml`) whose
 worker (`Source/1.6/TileMutators/`) spawns the `SL_StairwellSurface` prefab, re-stuffed in the
@@ -303,6 +303,15 @@ Details live in the headers of the files named; the rules here are the ones that
   doorways clear, footprints inside the room and every lair in one style (`LairStyle`), so a
   worker never calls `GenSpawn` for furniture and never hardcodes a stone, colour or map
   direction. A worker lays out its ideal room and lets `TrySpawn` drop what does not fit.
+- **Loot crates are data, and no worker places one.** The four crate defs
+  (`1.6/Defs/ThingDefs/LairCrates.xml`, `Building_LairCrate`) fill themselves from their
+  `ThingSetMakerDef` as they spawn; a room def's `crates` list says which a room of that kind
+  may hold and how likely, and the contents step places them after the worker
+  (`LairRoom.TrySpawnCrates`), on whatever wall the furniture left. The lair's total reward is
+  tuned there and in `LairCrateContents.xml`, whose header carries the sums. The hemogenic
+  crates open only for a pawn with the gene, through the crate's own float menu option and job
+  because vanilla's open flow never asks about the pawn; the stone ones are plain vanilla
+  crates.
 - **Thick roof is a design constraint.** Every cell of the pocket map is `RoofRockThick`, which
   falls where it is more than 6.9 cells from a wall or column once a nearby holder is lost. The
   planner leaves rock pillars in the cavern, workers put columns in rooms 13 or more across,

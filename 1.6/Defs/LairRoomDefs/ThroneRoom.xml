@@ -28,6 +28,12 @@
         <deep>13~17</deep>
       </li>
     </shapes>
+    <crates>
+      <li>
+        <crate>SL_LairCrateLarge</crate>
+        <chance>0.35</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

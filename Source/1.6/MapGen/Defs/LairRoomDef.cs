@@ -18,6 +18,13 @@ public enum LairFloor
     Natural,
 }
 
+// A loot crate a room of some kind may hold: which crate, and how likely.
+public class LairCrateOption
+{
+    public ThingDef crate;
+    public float chance = 1f;
+}
+
 // One kind of lair room: how the planner may shape and site it, and which worker furnishes it.
 // The geometry fields are copied into a RoomRequest for the planner (see RoomRequest.cs for
 // their meaning; the names match). Rooms carry no label or description on purpose: nothing
@@ -39,6 +46,10 @@ public class LairRoomDef : Def
     public float depthBias;
     public int minDepth;
     public LairFloor floor = LairFloor.Tile;
+
+    // Loot crates rooms of this kind may hold, each rolled on its own chance per room and
+    // placed by LairRoom.TrySpawnCrates after the worker has furnished the room.
+    public List<LairCrateOption> crates = new List<LairCrateOption>();
 
     [Unsaved]
     private LairRoomWorker workerInt;
@@ -87,6 +98,13 @@ public class LairRoomDef : Def
         if (shapes.Count == 0 && role != PlanRole.Forecourt && role != PlanRole.Corridor)
         {
             yield return "has no shapes";
+        }
+        foreach (LairCrateOption option in crates)
+        {
+            if (option.crate == null)
+            {
+                yield return "has a crates entry with no crate";
+            }
         }
         if (workerClass == null || !typeof(LairRoomWorker).IsAssignableFrom(workerClass))
         {

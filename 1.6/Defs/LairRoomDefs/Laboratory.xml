@@ -25,6 +25,12 @@
         <deep>9~11</deep>
       </li>
     </shapes>
+    <crates>
+      <li>
+        <crate>SL_LairTechCrate</crate>
+        <chance>0.4</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

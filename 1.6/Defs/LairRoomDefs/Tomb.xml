@@ -28,6 +28,13 @@
         <deep>7~11</deep>
       </li>
     </shapes>
+    <!-- Grave goods; each tomb of the pair rolls for itself. -->
+    <crates>
+      <li>
+        <crate>SL_LairCrate</crate>
+        <chance>0.3</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    The lair's loot crates, in two kinds and two sizes. Which rooms may hold which, and how
+    often, is each room def's crates list (1.6/Defs/LairRoomDefs/); what is inside is
+    1.6/Defs/ThingSetMakerDefs/LairCrateContents.xml.
+
+    - SL_LairCrate, SL_LairCrateLarge: a carved stone chest, 1x1 and 2x2. Made from stuff
+      (Stony) with near-white grayscale art, so the lair's own stone colours it, like the
+      stairwell. Anyone can open it.
+    - SL_LairTechCrate, SL_LairTechCrateLarge: a sealed machine crate that opens only for a
+      pawn with the hemogenic gene (LairCrateExtension.requiredGene). The better loot is here:
+      a colony without a hemogenic member has to bring one, or leave it.
+
+    All four are Core's CrateBase (ThingDefs_Buildings/Buildings_Base.xml: Building_Crate,
+    PassThroughOnly, the crate opening sound) with this mod's Building_LairCrate, whose header
+    explains the two things it adds: the open look in the crate's own colour (openGraphicData
+    here; vanilla's CompProperties_EmptyStateGraphic draws untinted) and the gene lock.
+
+    Engine facts the defs rely on:
+    - CompProperties_LootSpawn (CompLootSpawn.PostSpawnSetup) fills the crate from its
+      ThingSetMakerDef whenever it spawns other than on load, so a crate spawned from the dev
+      menu is full too. The comp casts its parent to Building_Crate and has no DLC check,
+      though only Odyssey's defs use it.
+    - Building_Casket.ClaimableBy is false while the contents are unknown, so a full crate
+      cannot be claimed or deconstructed; it has to be opened. Destroying a plain crate drops
+      what it holds (Building_Casket.Destroy); a locked one takes its contents with it
+      (Building_LairCrate.Destroy), as the description says.
+    - drawerType MapMeshOnly: CrateBase's MapMeshAndRealTime exists for the comps vanilla
+      crates draw in real time, and these have none.
+    - No designationCategory, so nothing here is buildable; the costs only feed the derived
+      stats and what an emptied, claimed crate gives back when deconstructed.
+  -->
+
+  <ThingDef Name="SL_LairCrateBase" ParentName="CrateBase" Abstract="True">
+    <thingClass>SanguophageLords.Building_LairCrate</thingClass>
+    <drawerType>MapMeshOnly</drawerType>
+    <rotatable>false</rotatable>
+    <canOverlapZones>false</canOverlapZones>
+    <statBases>
+      <Flammability>0</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+  </ThingDef>
+
+  <!-- ===== Stone crates ===== -->
+
+  <ThingDef Name="SL_LairStoneCrateBase" ParentName="SL_LairCrateBase" Abstract="True">
+    <description>A chest carved from stone in the style of a sanguophage lair. There may be valuables inside.</description>
+    <stuffCategories>
+      <li>Stony</li>
+    </stuffCategories>
+    <building>
+      <openingStartedSound>Building_Deconstructed</openingStartedSound>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="SL_LairStoneCrateBase">
+    <defName>SL_LairCrate</defName>
+    <label>sanguophage crate</label>
+    <size>(1,1)</size>
+    <fillPercent>0.3</fillPercent>
+    <costStuffCount>30</costStuffCount>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>1000</WorkToBuild>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Building/Misc/LairCrate</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_LootSpawn">
+        <contents>SL_LairCrateContents</contents>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="SanguophageLords.LairCrateExtension">
+        <openGraphicData>
+          <texPath>Things/Building/Misc/LairCrate_Open</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>(1,1)</drawSize>
+        </openGraphicData>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="SL_LairStoneCrateBase">
+    <defName>SL_LairCrateLarge</defName>
+    <label>large sanguophage crate</label>
+    <size>(2,2)</size>
+    <fillPercent>0.5</fillPercent>
+    <costStuffCount>100</costStuffCount>
+    <statBases>
+      <MaxHitPoints>400</MaxHitPoints>
+      <WorkToBuild>2000</WorkToBuild>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Building/Misc/LairCrateLarge</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_LootSpawn">
+        <contents>SL_LairCrateLargeContents</contents>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="SanguophageLords.LairCrateExtension">
+        <openGraphicData>
+          <texPath>Things/Building/Misc/LairCrateLarge_Open</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>(2,2)</drawSize>
+        </openGraphicData>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ===== Hemogenic crates ===== -->
+
+  <ThingDef Name="SL_LairTechCrateBase" ParentName="SL_LairCrateBase" Abstract="True">
+    <description>A sealed crate with a lock that reads the blood of whoever touches it. Only a person with the hemogenic gene can open it. If the crate is destroyed, everything inside will be destroyed with it.</description>
+  </ThingDef>
+
+  <ThingDef ParentName="SL_LairTechCrateBase">
+    <defName>SL_LairTechCrate</defName>
+    <label>hemogenic crate</label>
+    <size>(1,1)</size>
+    <fillPercent>0.3</fillPercent>
+    <costList>
+      <Steel>40</Steel>
+      <Plasteel>10</Plasteel>
+    </costList>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <WorkToBuild>1000</WorkToBuild>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Building/Misc/LairTechCrate</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_LootSpawn">
+        <contents>SL_LairTechCrateContents</contents>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="SanguophageLords.LairCrateExtension">
+        <requiredGene>Hemogenic</requiredGene>
+        <openGraphicData>
+          <texPath>Things/Building/Misc/LairTechCrate_Open</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>(1,1)</drawSize>
+        </openGraphicData>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="SL_LairTechCrateBase">
+    <defName>SL_LairTechCrateLarge</defName>
+    <label>large hemogenic crate</label>
+    <size>(2,2)</size>
+    <fillPercent>0.5</fillPercent>
+    <costList>
+      <Steel>120</Steel>
+      <Plasteel>30</Plasteel>
+    </costList>
+    <statBases>
+      <MaxHitPoints>600</MaxHitPoints>
+      <WorkToBuild>2000</WorkToBuild>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Building/Misc/LairTechCrateLarge</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_LootSpawn">
+        <contents>SL_LairTechCrateLargeContents</contents>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="SanguophageLords.LairCrateExtension">
+        <requiredGene>Hemogenic</requiredGene>
+        <openGraphicData>
+          <texPath>Things/Building/Misc/LairTechCrateLarge_Open</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>(2,2)</drawSize>
+        </openGraphicData>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

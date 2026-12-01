@@ -3,10 +3,10 @@ using Verse;
 
 namespace SanguophageLords;
 
-// GenStep of SL_LairContents: runs each stamped room's worker, then the two safety nets every
-// room gets (doorways still connected, roof held up), and last dresses the causeway, which
-// belongs to no room (LairApproach). Does nothing when the structure step could not place a
-// lair.
+// GenStep of SL_LairContents: runs each stamped room's worker, places the loot crates its def
+// allows (LairRoom.TrySpawnCrates), then runs the two safety nets every room gets (doorways
+// still connected, roof held up), and last dresses the gate and the causeway, which belong to
+// no room (LairApproach). Does nothing when the structure step could not place a lair.
 //
 // Each worker runs inside its own try/catch: one room's exception must not leave every room
 // after it empty, and a lair with one bare room is still playable.
@@ -28,6 +28,7 @@ public class GenStep_LairContents : GenStep
             try
             {
                 room.Def.Worker.Fill(room);
+                room.TrySpawnCrates();
             }
             catch (Exception e)
             {

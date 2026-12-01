@@ -78,6 +78,13 @@
         <deep>21~25</deep>
       </li>
     </shapes>
+    <!-- The master's hoard, and the lair's best crate. -->
+    <crates>
+      <li>
+        <crate>SL_LairTechCrateLarge</crate>
+        <chance>0.5</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
   <SanguophageLords.LairRoomDef>

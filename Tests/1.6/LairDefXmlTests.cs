@@ -101,6 +101,50 @@ public class LairDefXmlTests
     }
 
     [Fact]
+    public void RoomDefs_NameCratesThatExist()
+    {
+        var crates = new HashSet<string>(Defs("ThingDefs", "ThingDef")
+            .Where(def => ((string)def.Attribute("ParentName") ?? "").Contains("Crate"))
+            .Select(def => (string)def.Element("defName"))
+            .Where(name => name != null));
+        Assert.NotEmpty(crates);
+        var used = new HashSet<string>();
+        foreach (XElement room in Defs("LairRoomDefs", "SanguophageLords.LairRoomDef"))
+        {
+            string defName = (string)room.Element("defName");
+            foreach (XElement entry in room.Elements("crates").Elements("li"))
+            {
+                string crate = (string)entry.Element("crate");
+                Assert.True(crates.Contains(crate), $"{defName}: crate '{crate}' is not a lair crate ThingDef");
+                Assert.True(float.TryParse((string)entry.Element("chance") ?? "1", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float chance) && chance > 0f && chance <= 1f, $"{defName}: crate chance must be in (0, 1]");
+                used.Add(crate);
+            }
+        }
+        // A crate no room may hold never appears in a lair.
+        Assert.All(crates, name => Assert.Contains(name, used));
+    }
+
+    [Fact]
+    public void Crates_NameContentsAndTexturesThatExist()
+    {
+        var contents = new HashSet<string>(Defs("ThingSetMakerDefs", "ThingSetMakerDef").Select(def => (string)def.Element("defName")));
+        string textures = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(DefsRoot)), "Textures");
+        foreach (XElement def in Defs("ThingDefs", "ThingDef").Where(d => ((string)d.Attribute("ParentName") ?? "").Contains("Crate") && d.Element("defName") != null))
+        {
+            string defName = (string)def.Element("defName");
+            string loot = (string)def.Elements("comps").Elements("li").Elements("contents").FirstOrDefault();
+            Assert.True(loot != null && contents.Contains(loot), $"{defName}: contents '{loot}' is not a ThingSetMakerDef of this mod");
+            var paths = new List<string> { (string)def.Element("graphicData")?.Element("texPath") };
+            paths.AddRange(def.Elements("modExtensions").Elements("li").Elements("openGraphicData").Elements("texPath").Select(e => e.Value));
+            Assert.Equal(2, paths.Count);
+            foreach (string texPath in paths)
+            {
+                Assert.True(texPath != null && File.Exists(Path.Combine(textures, texPath.Replace('/', Path.DirectorySeparatorChar) + ".png")), $"{defName}: no texture at Textures/{texPath}.png");
+            }
+        }
+    }
+
+    [Fact]
     public void GenSteps_NameClassesThatExist()
     {
         foreach (XElement step in Defs("GenStepDefs", "GenStepDef"))

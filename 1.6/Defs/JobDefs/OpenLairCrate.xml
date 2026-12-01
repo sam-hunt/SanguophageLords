@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    SL_OpenLairCrate: a pawn opens a gene-locked lair crate (JobDriver_OpenLairCrate; started
+    from Building_LairCrate's float menu option). Core's Open job (JobDefs/Jobs_Misc.xml) with
+    this mod's driver; the report string is vanilla's, so the pawn's activity line reads the
+    same for either kind of crate.
+  -->
+  <JobDef>
+    <defName>SL_OpenLairCrate</defName>
+    <driverClass>SanguophageLords.JobDriver_OpenLairCrate</driverClass>
+    <reportString>opening TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+</Defs>

@@ -25,6 +25,13 @@
         <deep>5~7</deep>
       </li>
     </shapes>
+    <!-- Stores are where a stray chest ends up. -->
+    <crates>
+      <li>
+        <crate>SL_LairCrate</crate>
+        <chance>0.35</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

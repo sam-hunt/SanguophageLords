@@ -27,6 +27,13 @@
         <deep>5~7</deep>
       </li>
     </shapes>
+    <!-- The guards' own chest; each room of the pair rolls for itself. -->
+    <crates>
+      <li>
+        <crate>SL_LairCrate</crate>
+        <chance>0.25</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

@@ -520,6 +520,32 @@ public sealed class LairRoom
         return thing;
     }
 
+    // ----- Loot -----
+
+    // The loot crates the room's def allows (LairRoomDef.crates), each on its own chance,
+    // standing against the wall as near as it can get to one of the room's far corners, the
+    // side drawn by lot. Run by the contents step after the worker, so a crate takes wall the
+    // furniture left and never displaces a piece of it; a room with no wall to spare gets
+    // none. The crate fills itself as it spawns (CompLootSpawn on the def). Returns how many
+    // were placed.
+    public int TrySpawnCrates()
+    {
+        int placed = 0;
+        foreach (LairCrateOption option in Def.crates)
+        {
+            if (!Rand.Chance(option.chance))
+            {
+                continue;
+            }
+            int side = Rand.Bool ? 1 : -1;
+            if (TrySpawnAgainstWall(option.crate, At(side * HalfAcross, HalfDeep)) != null)
+            {
+                placed++;
+            }
+        }
+        return placed;
+    }
+
     // ----- Inhabitants -----
     // Each returns null when the pawn could not be made or placed; workers carry on without.
 

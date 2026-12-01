@@ -20,6 +20,9 @@ public static class SL_DefOf
     // TileMutatorWorker_SanguophageLair: the surface pad spawned around the stairwell entrance.
     public static PrefabDef SL_StairwellSurface;
 
+    // Building_LairCrate.GetFloatMenuOptions: the job a gene-locked crate's Open option starts.
+    public static JobDef SL_OpenLairCrate;
+
     static SL_DefOf()
     {
         DefOfHelper.EnsureInitializedInCtor(typeof(SL_DefOf));

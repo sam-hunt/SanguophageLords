@@ -33,6 +33,13 @@
         <deep>11~13</deep>
       </li>
     </shapes>
+    <!-- The founder's grave goods. -->
+    <crates>
+      <li>
+        <crate>SL_LairCrateLarge</crate>
+        <chance>0.5</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

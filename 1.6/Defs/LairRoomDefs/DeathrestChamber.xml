@@ -26,6 +26,13 @@
         <across>9~11</across>
       </li>
     </shapes>
+    <!-- A sanguophage keeps its own things close; each chamber rolls for itself. -->
+    <crates>
+      <li>
+        <crate>SL_LairTechCrate</crate>
+        <chance>0.25</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>

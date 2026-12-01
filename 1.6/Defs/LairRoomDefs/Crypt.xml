@@ -32,6 +32,13 @@
         <across>7~9</across>
       </li>
     </shapes>
+    <!-- Grave goods, now and then. -->
+    <crates>
+      <li>
+        <crate>SL_LairCrate</crate>
+        <chance>0.2</chance>
+      </li>
+    </crates>
   </SanguophageLords.LairRoomDef>
 
 </Defs>
