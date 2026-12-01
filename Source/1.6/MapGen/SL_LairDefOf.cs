@@ -52,6 +52,10 @@ public static class SL_LairDefOf
     // LairRoomWorker_Vault: the serum on the central display.
     public static ThingDef DeathrestCapacitySerum;
 
+    // LairRoomWorker_Library: the research project its schematic teaches; a player who has
+    // finished it gets an ordinary schematic.
+    public static ResearchProjectDef Deathrest;
+
     // ----- Furniture -----
 
     // LairRoomWorker_ThrallQuarters: the table at the head of each bed.

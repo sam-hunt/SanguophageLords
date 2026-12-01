@@ -23,6 +23,9 @@ public static class SL_DefOf
     // Building_LairCrate.GetFloatMenuOptions: the job a gene-locked crate's Open option starts.
     public static JobDef SL_OpenLairCrate;
 
+    // LairRoomWorker_Library: the library's fine book.
+    public static ThingDef SL_DeathrestSchematic;
+
     static SL_DefOf()
     {
         DefOfHelper.EnsureInitializedInCtor(typeof(SL_DefOf));

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    SL_DeathrestSchematic: the fine book of the lair's library (LairRoomWorker_Library), a
+    schematic that teaches the Deathrest research project. Core's Schematic
+    (Defs/Books/BookDefs.xml) with the same art, name and description makers and value; only
+    the research doer differs.
+
+    How it comes to be about deathrest (ReadingOutcomeDoerGainResearch.OnBookGenerated): with
+    an include list the doer draws only from the listed projects that are unfinished and
+    valid, and Deathrest is valid (Main tab, a base cost, general rules, no techprints). The
+    book's title and text come from the project's own rules, so it reads as a book about
+    deathrest. If the project is already finished the doer falls back to any valid project,
+    so the def cannot keep its promise then; that is why the library worker only makes this
+    book while Deathrest is unfinished, and why nothing else may generate it:
+    - pickWeight 0 keeps it out of BookUtility.MakeBook's random draw (bookcases in ruins,
+      trader stock by category).
+    - thingSetMakerTags is cleared, so it is in no reward or loot pool (BookBase puts every
+      book in RewardStandardMidFreq).
+    tabs and exclude are copied from Schematic so that the fallback, should a mod generate
+    the def anyway, behaves like an ordinary schematic.
+  -->
+  <ThingDef ParentName="BookBase">
+    <defName>SL_DeathrestSchematic</defName>
+    <label>deathrest schematic</label>
+    <description>A book which describes deathrest and the machines built to serve it. Reading it can help unlock deathrest technology.</description>
+    <graphicData>
+      <texPath>Things/Item/Book/Schematic/Schematic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Item/Book/Schematic/Schematic</uiIconPath>
+    <statBases>
+      <MarketValue>150</MarketValue>
+    </statBases>
+    <thingSetMakerTags Inherit="False" />
+    <comps>
+      <li Class="CompProperties_Book">
+        <nameMaker>Namer_Schematic</nameMaker>
+        <descriptionMaker>Description_Schematic</descriptionMaker>
+        <ageYearsRange>100~200</ageYearsRange>
+        <pickWeight>0</pickWeight>
+        <openGraphic>
+          <texPath>Things/Item/Book/Schematic/Schematic_Open</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>0.7</drawSize>
+        </openGraphic>
+        <verticalGraphic>
+          <texPath>Things/Item/Book/Schematic/Schematic_Vertical</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <addTopAltitudeBias>true</addTopAltitudeBias>
+        </verticalGraphic>
+        <doers>
+          <li Class="BookOutcomeProperties_GainResearch">
+            <include>
+              <Deathrest />
+            </include>
+            <tabs>
+              <Main />
+            </tabs>
+            <exclude>
+              <BasicGravtech MayRequire="Ludeon.RimWorld.Odyssey" />
+              <StandardGravtech MayRequire="Ludeon.RimWorld.Odyssey" />
+              <AdvancedGravtech MayRequire="Ludeon.RimWorld.Odyssey" />
+              <BasicMechtech />
+              <StandardMechtech />
+              <HighMechtech />
+              <UltraMechtech />
+            </exclude>
+          </li>
+        </doers>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

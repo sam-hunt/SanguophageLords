@@ -447,6 +447,16 @@ public sealed class LairRoom
         }
     }
 
+    // Takes back a piece this room spawned, for a worker that thins its own layout after
+    // seeing how much of it fitted.
+    public void Remove(Thing thing)
+    {
+        if (spawned.Remove(thing) && !thing.Destroyed)
+        {
+            thing.Destroy();
+        }
+    }
+
     // Builds a thing in the lair's style without placing it.
     public Thing Make(ThingDef def, ThingDef stuff = null, ColorDef paint = null, QualityCategory? quality = null)
     {

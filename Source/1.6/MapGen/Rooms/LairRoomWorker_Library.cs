@@ -8,7 +8,8 @@ namespace SanguophageLords;
 // The library: the centuries-old minds of the lair keep their reading here. A reading table
 // under a round of carpet, ringed by chairs, with a great sculpture on the far wall between
 // two blood torches, and bookcases and potted roses by turns along every wall that is left.
-// The books are the room's loot: half a dozen across the cases, one of them fine.
+// The books are the room's loot: half a dozen across the cases, one of them fine, and that one
+// a schematic of deathrest.
 //
 // Layout in the room's local frame (right R, forward F, centre 0,0):
 //   far wall      large sculpture at R 0, a torch either side of it
@@ -26,10 +27,19 @@ namespace SanguophageLords;
 // octagon's stepped corners, and it needs no knowledge of the room's size or shape. Cases
 // face away from the wall.
 //
+// There are never more cases than books. The rhythm above usually fits more, so the surplus
+// is taken back out, evenly round the walls and in mirrored pairs so the room keeps its
+// symmetry, and a potted rose stands where each one was (ThinCases).
+//
 // Rooms 13 across and deep have a centre more than 6.9 cells from any wall, so they get four
 // columns at (+-3,+-3), outside the ring of chairs. Smaller rooms are all within reach of a
-// wall and have none. Books are spread round-robin over the cases in the order placed, so a
-// room with many cases has a book or two in each and one with few has them fuller.
+// wall and have none. Books are spread round-robin over the cases in the order placed, so
+// every case holds at least one.
+//
+// The deathrest schematic is this mod's own book def (1.6/Defs/ThingDefs/DeathrestSchematic.xml),
+// a schematic that can only be about the Deathrest project. Its def can only promise that
+// while the project is unfinished (see its header), so a player who has already researched
+// deathrest gets an ordinary fine schematic in its place.
 public class LairRoomWorker_Library : LairRoomWorker
 {
     private const int BookCount = 6;
@@ -61,6 +71,7 @@ public class LairRoomWorker_Library : LairRoomWorker
         }
 
         List<Building_Bookcase> cases = PlaceCases(room);
+        ThinCases(room, cases, BookCount);
 
         room.TrySpawnOver(SL_LairDefOf.Table3x3c, -1, -1, 1, 1, Rot4.North, room.StoneOrSteel(SL_LairDefOf.Table3x3c), style.Paint(2));
         ThingDef chair = ThingDefOf.DiningChair;
@@ -164,8 +175,77 @@ public class LairRoomWorker_Library : LairRoomWorker
         }
     }
 
+    // Takes surplus cases back out until no more than the limit are left. Cases are grouped
+    // with their mirror image across the centre line (the footprint's doubled local centre,
+    // sign of the right coordinate dropped), and whole groups are kept or removed, spaced
+    // evenly through the order they were placed in, which runs wall by wall round the room.
+    private static void ThinCases(LairRoom room, List<Building_Bookcase> cases, int limit)
+    {
+        if (cases.Count <= limit)
+        {
+            return;
+        }
+        var groups = new List<List<Building_Bookcase>>();
+        var byKey = new Dictionary<IntVec2, List<Building_Bookcase>>();
+        foreach (Building_Bookcase bookcase in cases)
+        {
+            CellRect rect = bookcase.OccupiedRect();
+            room.Local(new IntVec3(rect.minX, 0, rect.minZ), out int right1, out int forward1);
+            room.Local(new IntVec3(rect.maxX, 0, rect.maxZ), out int right2, out int forward2);
+            var key = new IntVec2(Math.Abs(right1 + right2), forward1 + forward2);
+            if (!byKey.TryGetValue(key, out List<Building_Bookcase> group))
+            {
+                group = new List<Building_Bookcase>();
+                byKey[key] = group;
+                groups.Add(group);
+            }
+            group.Add(bookcase);
+        }
+        int total = cases.Count;
+        int seen = 0;
+        int kept = 0;
+        foreach (List<Building_Bookcase> group in groups)
+        {
+            seen += group.Count;
+            if (kept + group.Count <= Math.Round((float)seen * limit / total))
+            {
+                kept += group.Count;
+                continue;
+            }
+            foreach (Building_Bookcase bookcase in group)
+            {
+                IntVec3 inner = InnerCell(room, bookcase.OccupiedRect());
+                cases.Remove(bookcase);
+                room.Remove(bookcase);
+                room.TryPottedRose(inner);
+            }
+        }
+    }
+
+    // The cell of a footprint nearest the room's centre line, then nearest the entrance: the
+    // same cell on both sides of the room, so the roses that replace a mirrored pair of cases
+    // mirror each other too.
+    private static IntVec3 InnerCell(LairRoom room, CellRect rect)
+    {
+        IntVec3 best = IntVec3.Invalid;
+        int bestRight = int.MaxValue;
+        int bestForward = int.MaxValue;
+        foreach (IntVec3 c in rect)
+        {
+            room.Local(c, out int right, out int forward);
+            right = Math.Abs(right);
+            if (right < bestRight || (right == bestRight && forward < bestForward))
+            {
+                best = c;
+                bestRight = right;
+                bestForward = forward;
+            }
+        }
+        return best;
+    }
+
     // Books are made the way the game's own bookcase fill does, and added to the case's
-    // container; none are left loose on the floor.
+    // container; none are left loose on the floor. The first book is the fine one.
     private static void Stock(List<Building_Bookcase> cases)
     {
         if (cases.Count == 0)
@@ -175,7 +255,8 @@ public class LairRoomWorker_Library : LairRoomWorker
         for (int i = 0; i < BookCount; i++)
         {
             bool fine = i < FineBooks;
-            Book book = BookUtility.MakeBook(PickBookDef(), ArtGenerationContext.Outsider, fine ? QualityGenerator.Reward : QualityGenerator.BaseGen);
+            ThingDef bookDef = fine ? FineBookDef() : PickBookDef();
+            Book book = BookUtility.MakeBook(bookDef, ArtGenerationContext.Outsider, fine ? QualityGenerator.Reward : QualityGenerator.BaseGen);
             if (book == null)
             {
                 continue;
@@ -186,6 +267,11 @@ public class LairRoomWorker_Library : LairRoomWorker
                 book.Destroy();
             }
         }
+    }
+
+    private static ThingDef FineBookDef()
+    {
+        return SL_LairDefOf.Deathrest.IsFinished ? ThingDefOf.Schematic : SL_DefOf.SL_DeathrestSchematic;
     }
 
     // Mostly novels and textbooks, the odd schematic.
