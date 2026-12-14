@@ -61,8 +61,8 @@ if [ -f "$STAMP" ]; then
   newer="$( {
     find Source Tests -type f \( -name '*.cs' -o -name '*.csproj' \) \
          -not -path '*/obj/*' -not -path '*/bin/*' -newer "$STAMP"
-    find Defs Patches Languages Textures Sounds AssetBundles Mods About LoadFolders.xml \
-         */Defs */Patches */Languages */Textures */Sounds */AssetBundles */Mods \
+    find Defs Patches Languages Textures Sounds Shaders AssetBundles Mods About LoadFolders.xml \
+         */Defs */Patches */Languages */Textures */Sounds */Shaders */AssetBundles */Mods \
          -type f -newer "$STAMP"
   } 2>/dev/null | head -n1 )"
   [ -z "$newer" ] && changed=0
