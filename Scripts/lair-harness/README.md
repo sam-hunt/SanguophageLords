@@ -34,7 +34,10 @@ list (Biotech is always on), `SL_PR=1` adds Harmony and Progress Renderer, `SL_P
 generates without a stairwell, `SL_TIMEOUT`, `SL_MAXPX`, `SL_ROOFS`, `SL_BRIGHT`,
 `SL_CLEARFOG`. `SL_CRATES=1` exercises every loot crate after the screenshot: `harness.log`
 then lists what each held, what its right-click menu offered a baseliner and a sanguophage,
-and whether each could open it.
+and whether each could open it. `SL_BOOKS=1` does the same for the library: `harness.log`
+lists each bookcase's books with quality and worth, the descriptions of the lair's own books,
+what a baseliner and a sanguophage each gain from the sanguophage tome, and an ancient tome
+read to pieces both by direct reading ticks and by a colonist given the real reading job.
 
 How it works: `run.sh` builds `SLHarness.csproj` against the installed game's assemblies,
 copies the mod into the game's `Mods/SLHarness`, swaps `ModsConfig.xml` for a pinned list

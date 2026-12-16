@@ -10,6 +10,7 @@
 #   SL_DEF=SL_Lair                            MapGeneratorDef to generate
 #   SL_ROOFS=1 / SL_BRIGHT=0 / SL_CLEARFOG=0  render toggles (see Harness.cs)
 #   SL_CRATES=1                               after the screenshot, open every loot crate and log it
+#   SL_BOOKS=1                                after the screenshot, log and read the library's books
 # Outputs: $SL_HARNESS_WORK/out/, by default /tmp/sl-harness/out/ (view.png is the one to look at)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -89,6 +90,7 @@ roofs=${SL_ROOFS:-0}
 bright=${SL_BRIGHT:-1}
 clearfog=${SL_CLEARFOG:-1}
 crates=${SL_CRATES:-0}
+books=${SL_BOOKS:-0}
 P
 rm -rf "$CFGDIR/SLHarness/out"
 [ -f "$LOG" ] && mv -f "$LOG" "$LOG.prev"

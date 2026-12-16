@@ -115,8 +115,16 @@ namespace SLHarness
                     {
                         Step("shot-check", () => L($"(b) screenshot exists={File.Exists(shotPath)} path={shotPath}"));
                         if (PB("crates", false) && lairMap != null) Step("crates", () => CheckCrates(lairMap));
-                        phase = 90; frames = 0;
+                        if (PB("books", false) && lairMap != null) Step("books", () => CheckBooks(lairMap));
+                        phase = readTome != null ? 4 : 90; frames = 0;
                     }
+                    break;
+                case 4:
+                    // books=1: wait for the ordered reading job to read the tome to pieces.
+                    if (frames % 60 == 0) Step("books-trace", TraceRead);
+                    if (!readTome.Destroyed && frames < PI("readframes", 1500)) break;
+                    Step("books-read", ReportRead);
+                    phase = 90; frames = 0;
                     break;
                 case 90:
                     if (frames < 30) break;
@@ -650,6 +658,114 @@ namespace SLHarness
                     L($"  after Open(): hasContents={crate.HasAnyContents} graphic={crate.Graphic.path}");
                 }
             }
+        }
+
+        // books=1: exercise the library's books after the screenshot. Logs every bookcase's
+        // contents, the descriptions of the lair's own books, what a baseliner and a sanguophage
+        // each gain from the same reading of the sanguophage tome, and an ancient tome read to
+        // pieces twice: once by calling the book's reading tick directly, and once by a colonist
+        // given the real Reading job (phase 4), with that tome's count moved close to its end so
+        // the wait is short. The lair mod is not referenced, so its doers are found by name.
+        static Book readTome;
+        static Pawn reader;
+        static int readStartTick;
+
+        static string Describe(Book b) => $"{b.def.defName} '{b.LabelNoParenthesis}' {(b.TryGetQuality(out QualityCategory q) ? q.ToString() : "-")} hp={b.HitPoints}/{b.MaxHitPoints} ${b.MarketValue:F0}";
+
+        static float ResearchTotal() => DefDatabase<ResearchProjectDef>.AllDefs.Sum(p => Find.ResearchManager.GetProgress(p));
+
+        static string LiveMessages()
+        {
+            var live = typeof(Messages).GetField("liveMessages", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as System.Collections.IEnumerable;
+            return live == null ? "(unreadable)" : string.Join(" | ", live.Cast<Message>().Select(m => m.text));
+        }
+
+        static void CheckBooks(Map map)
+        {
+            var cases = map.listerThings.AllThings.OfType<Building_Bookcase>().ToList();
+            L($"books: {cases.Count} bookcases, {cases.Sum(c => c.HeldBooks.Count)} books, worth ${cases.SelectMany(c => c.HeldBooks).Sum(b => b.MarketValue):F0}");
+            foreach (Building_Bookcase bookcase in cases)
+                L($"bookcase at {bookcase.Position}: {bookcase.HeldBooks.Count}/{bookcase.MaximumBooks}: " + string.Join(" | ", bookcase.HeldBooks.Select(Describe)));
+            if (cases.Count == 0) return;
+            List<Book> all = cases.SelectMany(c => c.HeldBooks).ToList();
+            L("tome qualities: " + string.Join(" ", all.Where(b => b.def.defName == "SL_AncientTome").GroupBy(b => b.TryGetQuality(out QualityCategory q) ? q : QualityCategory.Normal).OrderBy(g => g.Key).Select(g => $"{g.Key}={g.Count()}")));
+            foreach (string defName in new[] { "SL_DeathrestSchematic", "SL_SanguophageTome", "Map", "SL_AncientTome" })
+            {
+                Book book = all.FirstOrDefault(b => b.def.defName == defName);
+                L(book == null ? $"description {defName}: none in the library" : $"description {defName}: " + book.DescriptionDetailed.Replace("\n", " // "));
+            }
+
+            Pawn Make(string kindName)
+            {
+                Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed(kindName), Faction.OfPlayer, forceGenerateNewPawn: true));
+                GenSpawn.Spawn(pawn, CellFinder.StandableCellNear(cases[0].Position, map, 4f), map);
+                return pawn;
+            }
+            Pawn colonist = Make("Colonist");
+            Pawn sanguophage = Make("Sanguophage");
+
+            Book tome = all.FirstOrDefault(b => b.def.defName == "SL_SanguophageTome");
+            BookOutcomeDoerGainSkillExp skillDoer = tome?.BookComp.GetDoer<BookOutcomeDoerGainSkillExp>();
+            if (skillDoer != null)
+            {
+                foreach (KeyValuePair<SkillDef, float> kv in skillDoer.Values)
+                    foreach (Pawn pawn in new[] { colonist, sanguophage })
+                    {
+                        SkillRecord skill = pawn.skills.GetSkill(kv.Key);
+                        if (skill.TotallyDisabled) { L($"  {kv.Key.defName}: disabled for {pawn.kindDef.defName}"); continue; }
+                        skill.Level = 0; skill.xpSinceLastLevel = 0f; skill.passion = Passion.None;
+                        float speed = pawn.GetStatValue(StatDefOf.ReadingSpeed);
+                        tome.OnBookReadTick(pawn, 100, 1f);
+                        L($"  sanguophage tome, {kv.Key.defName} at {kv.Value}/tick: {pawn.kindDef.defName} ({pawn.genes?.Xenotype?.defName}) readingSpeed={speed:F2} learnFactor={skill.LearnRateFactor():F2} gained={skill.xpSinceLastLevel:F2} in 100 ticks, a textbook would give {kv.Value * speed * 100f * skill.LearnRateFactor():F2}");
+                    }
+            }
+
+            List<Book> ancient = all.Where(b => b.def.defName == "SL_AncientTome").ToList();
+            if (ancient.Count > 0)
+            {
+                Book direct = ancient[0];
+                Building_Bookcase home = direct.ParentHolder as Building_Bookcase;
+                int heldBefore = home?.HeldBooks.Count ?? -1;
+                float speed = colonist.GetStatValue(StatDefOf.ReadingSpeed);
+                float before = ResearchTotal();
+                string what = Describe(direct);
+                int calls = 0;
+                while (!direct.Destroyed && calls < 1000) { direct.OnBookReadTick(colonist, 50, 1f); calls++; }
+                L($"ancient tome read directly ({what}): destroyed={direct.Destroyed} after {calls * 50} ticks at readingSpeed {speed:F2} (budget reached at {calls * 50 * speed:F0}), research gained={ResearchTotal() - before:F1}, case held {heldBefore} now {home?.HeldBooks.Count}");
+                L("messages: " + LiveMessages());
+            }
+            if (ancient.Count > 1)
+            {
+                readTome = ancient[1];
+                object crumble = readTome.BookComp.Doers.FirstOrDefault(d => d.GetType().Name == "BookOutcomeDoer_Crumble");
+                FieldInfo progress = crumble?.GetType().GetField("crumbleProgress", BindingFlags.NonPublic | BindingFlags.Instance);
+                progress?.SetValue(crumble, 5000f - 300f);
+                L($"ancient tome to read by job ({Describe(readTome)}): {readTome.DescriptionDetailed.Replace("\n", " // ")}");
+                reader = colonist;
+                sanguophage.Destroy();
+                readStartTick = Find.TickManager.TicksGame;
+                readTome.PawnReadNow(reader);
+                // SwitchToLair paused the game for the screenshot.
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
+                L($"reading job ordered: curJob={reader.CurJobDef?.defName} target={reader.CurJob?.targetA}");
+            }
+        }
+
+        static float CrumbleProgress()
+        {
+            object crumble = readTome.BookComp.Doers.FirstOrDefault(d => d.GetType().Name == "BookOutcomeDoer_Crumble");
+            return (float)(crumble?.GetType().GetField("crumbleProgress", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(crumble) ?? -1f);
+        }
+
+        static void TraceRead()
+        {
+            L($"  read trace t+{Find.TickManager.TicksGame - readStartTick}: job={reader.CurJobDef?.defName} toil={reader.jobs?.curDriver?.CurToilString} at {reader.Position} readingSpeed={reader.GetStatValue(StatDefOf.ReadingSpeed):F2} glow={reader.Map.glowGrid.GroundGlowAt(reader.Position):F2} open={readTome.IsOpen} progress={CrumbleProgress():F0} holder={readTome.ParentHolder?.GetType().Name ?? "none"} hostilesAwake={reader.Map.mapPawns.AllPawnsSpawned.Count(p => p.HostileTo(reader) && p.Awake())}");
+        }
+
+        static void ReportRead()
+        {
+            L($"ancient tome read by job: destroyed={readTome.Destroyed} after {Find.TickManager.TicksGame - readStartTick} ticks; reader spawned={reader.Spawned} downed={reader.Downed} curJob={reader.CurJobDef?.defName} carrying={reader.carryTracker?.CarriedThing?.def.defName ?? "nothing"} tomeHolder={readTome.ParentHolder?.GetType().Name ?? "none"}");
+            L("messages: " + LiveMessages());
         }
 
         static void LogStats(Map map)
