@@ -18,14 +18,15 @@
 
       quality      awful  poor  normal  good  excellent  masterwork  legendary
       schematic       20    30      40    50         60          70         80
-      ancient tome    10    20      40    70        110         160        250
-      whole tome      20    40      80   140        220         320        500
+      ancient tome     8    16      32    56         88         128        200
+      whole tome      16    32      64   112        176         256        400
 
-    So a poor tome is worse than a poor schematic and a good one better, and a schematic
-    never runs out where a tome does. A researcher at a bench makes about 20 an hour. The
-    library's quality roll (most tomes awful or poor) averages 35 research an hour, about 70
-    a tome. A library with all eight of its cases holds 16 to 32 tomes, some 1700 research
-    in all, spread over whatever projects the tomes happen to be about. A small round
+    So a tome of normal quality or less is worse than a schematic of the same quality and a
+    good one better, and a schematic never runs out where a tome does. A researcher at a
+    bench makes about 20 an hour. The library's quality roll (most tomes awful or poor)
+    averages 28 research an hour, about 55 a tome. A library with all eight of its cases
+    holds 16 to 32 tomes, some 1300 research in all, spread over whatever projects the tomes
+    happen to be about. A small round
     library has half the cases and half of that.
 
     Worth little to sell: 10 silver before quality, and startingHpRange hands them over worn,
@@ -82,13 +83,13 @@
           <li Class="SanguophageLords.BookOutcomeProperties_QualityResearch">
             <researchPerHourByQuality>
               <points>
-                <li>(0, 10)</li>
-                <li>(1, 20)</li>
-                <li>(2, 40)</li>
-                <li>(3, 70)</li>
-                <li>(4, 110)</li>
-                <li>(5, 160)</li>
-                <li>(6, 250)</li>
+                <li>(0, 8)</li>
+                <li>(1, 16)</li>
+                <li>(2, 32)</li>
+                <li>(3, 56)</li>
+                <li>(4, 88)</li>
+                <li>(5, 128)</li>
+                <li>(6, 200)</li>
               </points>
             </researchPerHourByQuality>
             <tabs>
