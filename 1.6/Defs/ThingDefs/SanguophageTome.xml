@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    SL_SanguophageTome: the library's second fine book (LairRoomWorker_Library). Core's
+    TextBook (Defs/Books/BookDefs.xml) with its own art and a skill doer that teaches a
+    reader with the hemogenic gene twice as fast (BookOutcomeDoer_GeneSkillExp,
+    Source/1.6/Books/, whose header says what the bonus does and does not touch). Anyone can
+    read it and learns as from a textbook of the same quality, so it is worth having to a
+    colony with no sanguophage and worth more to one with.
+
+    The skills are drawn as a textbook's are, from all of them. It has no quest doer
+    (a textbook has a 1% one).
+
+    250 silver, against a textbook's 160, for the bonus. Kept out of every random book and
+    reward pool, like the deathrest schematic: pickWeight 0 (BookUtility.MakeBook's random
+    draw) and no thingSetMakerTags.
+  -->
+  <ThingDef ParentName="BookBase">
+    <defName>SL_SanguophageTome</defName>
+    <label>sanguophage tome</label>
+    <description>A book of lessons written by sanguophages for their own kind. Anyone can learn skills from it, but a reader with the hemogenic gene will learn twice as fast.</description>
+    <graphicData>
+      <texPath>Things/Item/Book/SanguophageTome/SanguophageTome</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Item/Book/SanguophageTome/SanguophageTome</uiIconPath>
+    <statBases>
+      <MarketValue>250</MarketValue>
+    </statBases>
+    <thingSetMakerTags Inherit="False" />
+    <comps>
+      <li Class="CompProperties_Book">
+        <nameMaker>Namer_TextBook</nameMaker>
+        <descriptionMaker>Description_SkillBook</descriptionMaker>
+        <ageYearsRange>100~200</ageYearsRange>
+        <pickWeight>0</pickWeight>
+        <openGraphic>
+          <texPath>Things/Item/Book/SanguophageTome/SanguophageTome_Open</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>0.7</drawSize>
+        </openGraphic>
+        <verticalGraphic>
+          <texPath>Things/Item/Book/SanguophageTome/SanguophageTome_Vertical</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <addTopAltitudeBias>true</addTopAltitudeBias>
+        </verticalGraphic>
+        <doers>
+          <li Class="SanguophageLords.BookOutcomeProperties_GeneSkillExp">
+            <gene>Hemogenic</gene>
+            <geneFactor>2</geneFactor>
+          </li>
+        </doers>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

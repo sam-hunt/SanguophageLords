@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    SL_AncientTome: the books that fill the shelves of the lair's library
+    (LairRoomWorker_Library, which also rolls their quality). A schematic that gives its
+    research quickly and only once: it crumbles to dust after two hours of reading.
+
+    Two doers, in this order (the crumbling one must be last, see its header):
+    - BookOutcomeDoer_QualityResearch (Source/1.6/Books/): a schematic's research doer with
+      the rate per quality below. Projects are chosen as a schematic's are (the same tabs and
+      exclusions as Core's Schematic), from what the colony can research when the lair is
+      generated.
+    - BookOutcomeDoer_Crumble: destroys the book once it has been read for readingHours.
+
+    Research per hour of reading, against a vanilla schematic of the same quality, and what
+    one tome gives in its two hours:
+
+      quality      awful  poor  normal  good  excellent  masterwork  legendary
+      schematic       20    30      40    50         60          70         80
+      ancient tome    10    20      40    70        110         160        250
+      whole tome      20    40      80   140        220         320        500
+
+    So a poor tome is worse than a poor schematic and a good one better, and a schematic
+    never runs out where a tome does. A researcher at a bench makes about 20 an hour. The
+    library's quality roll (most tomes awful or poor) averages 35 research an hour, about 70
+    a tome. A library with all eight of its cases holds 16 to 32 tomes, some 1700 research
+    in all, spread over whatever projects the tomes happen to be about. A small round
+    library has half the cases and half of that.
+
+    Worth little to sell: 10 silver before quality, and startingHpRange hands them over worn,
+    which costs up to half of that again (MarketValue's StatPart_Health pays half at 60% hit
+    points and nothing much below 50%, so the range stays above it). A tome averages 6 or 7
+    silver and a full library of them about 150. Kept in a bookcase they do not deteriorate,
+    like any book.
+
+    Nothing stops a colonist reading one for recreation, and nothing needs to: the research
+    goes to the colony whoever reads it, and the crumbling is counted in reading done, not
+    time, so a tome gives the same total to a slow reader as a fast one. A shelved book cannot
+    be forbidden on its own in vanilla (CompForbiddable shows no toggle for an item inside a
+    building, and BookUtility.IsValidBook asks whether the bookcase is forbidden, not the
+    book). The player's say over who reads what is the reading policy, where this def is
+    listed with the other books.
+
+    It is kept out of every random book and reward pool, like the deathrest schematic:
+    pickWeight 0 (BookUtility.MakeBook's random draw) and no thingSetMakerTags.
+
+    Art: only the shelved view is the tome's own. Lying flat and open it borrows Core's novel.
+  -->
+  <ThingDef ParentName="BookBase">
+    <defName>SL_AncientTome</defName>
+    <label>ancient tome</label>
+    <description>A book so old that it is falling apart. Reading it can help unlock new technologies, but it will crumble to dust after a few hours in a reader's hands.</description>
+    <graphicData>
+      <texPath>Things/Item/Book/Novel/Novel</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Item/Book/Novel/Novel</uiIconPath>
+    <startingHpRange>0.6~0.9</startingHpRange>
+    <statBases>
+      <MarketValue>10</MarketValue>
+    </statBases>
+    <thingSetMakerTags Inherit="False" />
+    <comps>
+      <li Class="CompProperties_Book">
+        <nameMaker>Namer_Schematic</nameMaker>
+        <descriptionMaker>Description_Schematic</descriptionMaker>
+        <ageYearsRange>400~1500</ageYearsRange>
+        <pickWeight>0</pickWeight>
+        <openGraphic>
+          <texPath>Things/Item/Book/Novel/Novel_Open</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>0.7</drawSize>
+        </openGraphic>
+        <verticalGraphic>
+          <texPath>Things/Item/Book/AncientTome/AncientTome_Vertical</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <addTopAltitudeBias>true</addTopAltitudeBias>
+        </verticalGraphic>
+        <doers>
+          <li Class="SanguophageLords.BookOutcomeProperties_QualityResearch">
+            <researchPerHourByQuality>
+              <points>
+                <li>(0, 10)</li>
+                <li>(1, 20)</li>
+                <li>(2, 40)</li>
+                <li>(3, 70)</li>
+                <li>(4, 110)</li>
+                <li>(5, 160)</li>
+                <li>(6, 250)</li>
+              </points>
+            </researchPerHourByQuality>
+            <tabs>
+              <Main />
+            </tabs>
+            <exclude>
+              <BasicGravtech MayRequire="Ludeon.RimWorld.Odyssey" />
+              <StandardGravtech MayRequire="Ludeon.RimWorld.Odyssey" />
+              <AdvancedGravtech MayRequire="Ludeon.RimWorld.Odyssey" />
+              <BasicMechtech />
+              <StandardMechtech />
+              <HighMechtech />
+              <UltraMechtech />
+            </exclude>
+          </li>
+          <li Class="SanguophageLords.BookOutcomeProperties_Crumble">
+            <readingHours>2</readingHours>
+          </li>
+        </doers>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

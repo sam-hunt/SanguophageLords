@@ -144,6 +144,63 @@ public class LairDefXmlTests
         }
     }
 
+    private static IEnumerable<XElement> BookDefs()
+    {
+        return Defs("ThingDefs", "ThingDef").Where(def => (string)def.Attribute("ParentName") == "BookBase");
+    }
+
+    [Fact]
+    public void Books_NameDoersThatExist_AndCrumbleLast()
+    {
+        Assert.NotEmpty(BookDefs());
+        foreach (XElement def in BookDefs())
+        {
+            string defName = (string)def.Element("defName");
+            List<string> doers = def.Elements("comps").Elements("li").Elements("doers").Elements("li")
+                .Select(li => (string)li.Attribute("Class")).ToList();
+            Assert.NotEmpty(doers);
+            foreach (string doer in doers.Where(name => name.StartsWith("SanguophageLords.")))
+            {
+                Type type = ModType(doer);
+                Assert.True(type != null && typeof(RimWorld.BookOutcomeProperties).IsAssignableFrom(type), $"{defName}: {doer} is not a BookOutcomeProperties");
+            }
+            // The crumbling doer destroys the book from inside the loop over the doers.
+            int crumble = doers.IndexOf(typeof(BookOutcomeProperties_Crumble).FullName);
+            Assert.True(crumble < 0 || crumble == doers.Count - 1, $"{defName}: BookOutcomeProperties_Crumble must be the last doer");
+        }
+    }
+
+    /// <summary>
+    /// A book may borrow Core's art for a view it has none of its own for; every other path
+    /// must be a texture of this mod, with the three facings a Graphic_Multi loads.
+    /// </summary>
+    [Fact]
+    public void Books_NameTexturesThatExist()
+    {
+        string textures = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(DefsRoot)), "Textures");
+        string[] core = { "Things/Item/Book/Novel/", "Things/Item/Book/Schematic/", "Things/Item/Book/Textbook/" };
+        foreach (XElement def in BookDefs())
+        {
+            string defName = (string)def.Element("defName");
+            foreach (XElement graphic in def.Descendants().Where(e => e.Element("texPath") != null))
+            {
+                string texPath = (string)graphic.Element("texPath");
+                if (core.Any(texPath.StartsWith))
+                {
+                    continue;
+                }
+                string[] suffixes = (string)graphic.Element("graphicClass") == "Graphic_Multi" ? new[] { "_north", "_east", "_south" } : new[] { "" };
+                foreach (string suffix in suffixes)
+                {
+                    string file = texPath.Replace('/', Path.DirectorySeparatorChar) + suffix + ".png";
+                    Assert.True(File.Exists(Path.Combine(textures, file)), $"{defName}: no texture at Textures/{texPath}{suffix}.png");
+                }
+            }
+            string icon = (string)def.Element("uiIconPath");
+            Assert.True(icon == null || core.Any(icon.StartsWith) || File.Exists(Path.Combine(textures, icon.Replace('/', Path.DirectorySeparatorChar) + ".png")), $"{defName}: no texture at Textures/{icon}.png");
+        }
+    }
+
     [Fact]
     public void GenSteps_NameClassesThatExist()
     {

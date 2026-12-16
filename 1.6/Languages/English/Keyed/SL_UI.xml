@@ -29,4 +29,15 @@
        label ("hemogenic"). -->
   <SL_RequiresGene>requires the {0} gene</SL_RequiresGene>
 
+  <!-- Books: lines in a book's description, each shown after " - " in its list of what
+       reading it gives. In SL_BookCrumbles, {0} is the reading time the book has left
+       ("2 hours"). In SL_BookGeneBonus, {0} is the gene's label ("hemogenic") and {1} the
+       multiplier as a percentage ("200%"). -->
+  <SL_BookCrumbles>Crumbles to dust after {0} of reading</SL_BookCrumbles>
+  <SL_BookGeneBonus>x{1} experience for readers with the {0} gene</SL_BookGeneBonus>
+
+  <!-- Books: the message when a book is read to pieces. {0} is the book's title, {1} the
+       reader's name. Capitalized in code. -->
+  <SL_BookCrumbled>{0} crumbled to dust as {1} finished reading it.</SL_BookCrumbled>
+
 </LanguageData>
