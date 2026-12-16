@@ -11,7 +11,7 @@ namespace SanguophageLords;
 // The books are the room's loot. Five are books to keep: two fine ones, a schematic of
 // deathrest and a sanguophage tome, then a map to a quest site when Odyssey is active, and
 // ordinary novels, textbooks and schematics for the rest. Around them the shelves are filled
-// out with ancient tomes, which are worth a little research each and crumble as they are read.
+// out with ancient tomes, most worth a little research, which crumble as they are read.
 //
 // Layout in the room's local frame (right R, forward F, centre 0,0):
 //   far wall      the ornament at R 0, a torch either side of it
