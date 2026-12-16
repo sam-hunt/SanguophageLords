@@ -3,8 +3,8 @@
 
   <!--
     SL_LairRoom_Library. The lair's reading room: a table and chairs on rounds of carpet in the
-    centre, a great sculpture on the far wall, bookcases stocked with a dozen real books
-    along every other stretch of wall. Worker: Source/1.6/MapGen/Rooms/LairRoomWorker_Library.cs.
+    centre, a great sculpture on the far wall, bookcases stocked with real books along
+    every other stretch of wall. Worker: Source/1.6/MapGen/Rooms/LairRoomWorker_Library.cs.
 
     Both shapes the worker handles by following the walls rather than coordinates, so the
     octagon (11 to 13 across and deep, stepped corners) and the rectangle (9 to 11 across, 11

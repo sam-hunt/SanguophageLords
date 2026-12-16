@@ -26,6 +26,11 @@ public static class SL_DefOf
     // LairRoomWorker_Library: the library's fine book.
     public static ThingDef SL_DeathrestSchematic;
 
+    // LairRoomWorker_Library: the library's other fine book, and the books that fill its
+    // shelves.
+    public static ThingDef SL_SanguophageTome;
+    public static ThingDef SL_AncientTome;
+
     static SL_DefOf()
     {
         DefOfHelper.EnsureInitializedInCtor(typeof(SL_DefOf));
