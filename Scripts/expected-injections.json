@@ -1,6 +1,6 @@
 {
   "meta": {
-    "gameBuild": "1.7.5021 rev1365",
+    "gameBuild": "1.7.5028 rev893",
     "activeDlcs": [
       "Core",
       "Biotech",
@@ -98,6 +98,14 @@
         "english": "ancient stairwell exit",
         "required": true
       },
+      "SL_AncientTome.description": {
+        "english": "A book so old that it is falling apart. Reading it can help unlock new technologies, but it will crumble to dust after a few hours in a reader's hands.",
+        "required": true
+      },
+      "SL_AncientTome.label": {
+        "english": "ancient tome",
+        "required": true
+      },
       "SL_DeathrestSchematic.description": {
         "english": "A book which describes deathrest and the machines built to serve it. Reading it can help unlock deathrest technology.",
         "required": true
@@ -136,6 +144,14 @@
       },
       "SL_LairTechCrateLarge.label": {
         "english": "large hemogenic crate",
+        "required": true
+      },
+      "SL_SanguophageTome.description": {
+        "english": "A book of lessons written by sanguophages for their own kind. Anyone can learn skills from it, but a reader with the hemogenic gene will learn twice as fast.",
+        "required": true
+      },
+      "SL_SanguophageTome.label": {
+        "english": "sanguophage tome",
         "required": true
       }
     },
