@@ -23,7 +23,6 @@ welcome too.
 | Traditional Chinese  | Planned | —      |
 | Russian              | Planned | —      |
 | Korean               | Planned | —      |
-| German               | Planned | —      |
 | Spanish              | Planned | —      |
 | French               | Planned | —      |
 | Brazilian Portuguese | Planned | —      |
