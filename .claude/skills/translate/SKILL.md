@@ -1,7 +1,7 @@
 ---
 name: translate
 description: Generate, update, or audit mod localization (Keyed + DefInjected) for a target language, grounded in vanilla + Biotech RimWorld sanguophage terminology for Sanguophage Lords' quest-site / pocket-map domain. Use when asked to add a language, update translations, or check translation freshness.
-argument-hint: "[language, e.g. French | update | check]"
+argument-hint: "[language, e.g. German | update | check]"
 ---
 
 # Translate
