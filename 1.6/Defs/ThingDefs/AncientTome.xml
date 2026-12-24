@@ -46,19 +46,17 @@
 
     It is kept out of every random book and reward pool, like the deathrest schematic:
     pickWeight 0 (BookUtility.MakeBook's random draw) and no thingSetMakerTags.
-
-    Art: only the shelved view is the tome's own. Lying flat and open it borrows Core's novel.
   -->
   <ThingDef ParentName="BookBase">
     <defName>SL_AncientTome</defName>
     <label>ancient tome</label>
     <description>A book so old that it is falling apart. Reading it can help unlock new technologies, but it will crumble to dust after a few hours in a reader's hands.</description>
     <graphicData>
-      <texPath>Things/Item/Book/Novel/Novel</texPath>
+      <texPath>Things/Item/Book/AncientTome/AncientTome</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.8</drawSize>
     </graphicData>
-    <uiIconPath>Things/Item/Book/Novel/Novel</uiIconPath>
+    <uiIconPath>Things/Item/Book/AncientTome/AncientTome</uiIconPath>
     <startingHpRange>0.6~0.9</startingHpRange>
     <statBases>
       <MarketValue>10</MarketValue>
@@ -71,7 +69,7 @@
         <ageYearsRange>400~1500</ageYearsRange>
         <pickWeight>0</pickWeight>
         <openGraphic>
-          <texPath>Things/Item/Book/Novel/Novel_Open</texPath>
+          <texPath>Things/Item/Book/AncientTome/AncientTome_Open</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>0.7</drawSize>
         </openGraphic>
